@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Нэг улс, Нэг амь — Монголын хөгжлийн бэрхшээлтэй иргэдийн төвүүдийн хөтөч</title>
+  <meta name="description" content="Монгол орны бүх аймаг, дүүргийн сэргээн засах болон хөгжлийн бэрхшээлтэй иргэдийг дэмжих төвүүдийн хүртээмжтэй газрын зураг, дохионы хэлний толь, туслах чатбот." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Manrope', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Lora', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --a11y-brightness: 1;
+      --a11y-contrast: 1;
+      --a11y-grayscale: 0;
+    }
+    html {
+      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+      filter: brightness(var(--a11y-brightness)) contrast(var(--a11y-contrast)) grayscale(var(--a11y-grayscale));
+    }
+    body {
+      background-color: #eff6ff;
+      color: #0f172a;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    html.a11y-monochrome body { background-color: #f8fafc; color: #111827; }
+    html.dark body { background-color: #0e141b; color: #f1f5f9; }
+    :focus-visible { outline: 3px solid #0369a1; outline-offset: 2px; }
+    html.dark :focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+    html.a11y-monochrome :focus-visible { outline: 3px solid #111827; }
+    html.dark.a11y-monochrome :focus-visible { outline: 3px solid #ffffff; }
+    html.a11y-contrast-high body, html.a11y-contrast-max body { background-color: #ffffff; color: #000000; }
+    html.dark.a11y-contrast-high body { background-color: #070a0e; color: #ffffff; }
+    html.dark.a11y-contrast-max body { background-color: #000000; color: #ffffff; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes soft-pin-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .pin-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: soft-pin-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+  </style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<body class="min-h-screen">
+  <div id="app"></div>
+
+  <script>
+    const SURVEY_OPTIONS = [
+      { id: "loved", emoji: "😄", mn: "Маш их таалагдлаа", en: "Loved it", encMn: "Баярлалаа! Танд хэрэгтэй мэдээллийг хялбар хүргэж чадсандаа баяртай байна.", encEn: "Thank you! We are glad this guide felt easy and welcoming for you." },
+      { id: "helpful", emoji: "🙂", mn: "Их хэрэгтэй байлаа", en: "Very helpful", encMn: "Сайхан мэдээ байна! Та төвүүдийн дэлгэрэнгүй дээр дарж байршлыг шууд хараарай.", encEn: "Wonderful! Tap any center description anytime to pinpoint it right on the map." },
+      { id: "curious", emoji: "🤔", mn: "Нэмж мэдмээр байна", en: "Want to learn more", encMn: "Тусламжийн цэсний AI туслахаас хүссэн асуултаа чөлөөтэй асуугаарай.", encEn: "Feel free to open the Help Menu and ask our AI assistant anything you need." },
+      { id: "neutral", emoji: "😐", mn: "Дунд зэрэг", en: "It was okay", encMn: "Санал өгсөнд баярлалаа! Бид цаашид илүү ойлгомжтой болгохоор ажиллах болно.", encEn: "Thank you for sharing! We keep improving clarity and accessibility every day." },
+      { id: "confusing", emoji: "😕", mn: "Бага зэрэг төвөгтэй", en: "A bit confusing", encMn: "Уучлаарай! Дээд талын хүртээмжийн тохиргооноос үсгийн хэмжээг томруулах эсвэл өнгийг бууруулж үзээрэй.", encEn: "Sorry about that! Try increasing font size or using the Help Menu assistant." },
+      { id: "need_help", emoji: "💙", mn: "Шууд тусламж хэрэгтэй", en: "Need direct support", encMn: "Та ганцаараа биш шүү. Тусламжийн цэсээр холбогдох эсвэл 1800-1200 дугаарт хандана уу.", encEn: "You are not alone. Open the Help Menu to chat or call 1800-1200." }
+    ];
+
+    const UI = {
+      mn: {
+        brand: "Нэг улс, Нэг амь",
+        skip: "Үндсэн агуулга руу шилжих",
+        navCenters: "Төвүүд", navMap: "Газрын зураг", navSurvey: "Санал асуулга", navA11y: "Хүртээмж",
+        menuBtn: "Тусламжийн цэс",
+        eyebrow: "Монгол Улсын бүх аймаг, дүүргийн дэмжлэгийн сүлжээ",
+        heroTitle: "Нэг улс, Нэг амь — Танд ойр тусламжийн төвүүд",
+        heroSub: "Улаанбаатар хот болон 21 аймгийн сэргээн засах, хүүхдийн хөгжил, хараа, сонсгол, хөдөлгөөний дэмжлэгийн бүх төвийг нэг дороос хайж, тайлбар дээр даран газрын зураг дээр шууд цэглэн харна уу.",
+        ctaSearch: "Төв хайх",
+        ctaMenu: "Туслах чат ба Дохионы хэл",
+        statCenters: "Нэгдсэн төв", statAimags: "Аймаг ба Нийслэл", statWcag: "Хүртээмжийн стандарт",
+        a11yTitle: "Хараа ба Хүртээмжийн тохиргоо",
+        a11ySub: "Өөрийн нүд болон унших тав тухад нийцүүлэн шууд тохируулна уу.",
+        resetAll: "Анхны байдалд",
+        langLabel: "Хэл", themeLabel: "Горим", light: "Цайвар", dark: "Харанхуй",
+        disableColors: "Хурц өнгө унтраах", colorsOn: "Өнгөгүй горим идэвхтэй", colorsOff: "Зөөлөн өнгө идэвхтэй",
+        contrastLabel: "Ялгарал (Contrast)", cNormal: "Энгийн", cHigh: "Өндөр", cMax: "Хамгийн өндөр",
+        fontSizeLabel: "Үсгийн хэмжээ", brightnessLabel: "Гэрэлтүүлэг",
+        dirTitle: "Монгол орны бүх тусламжийн төвүүд",
+        dirHint: "Зөвлөмж: Төвийн товч тайлбар дээр дарахад газрын зураг дээрх байршил шууд гэрэлтэн харагдана.",
+        searchPh: "Төвийн нэр, аймаг, дүүрэг, эсвэл үйлчилгээгээр хайх (жнь: Хөвсгөл, тэргэнцэр, сонсгол)...",
+        clear: "Цэвэрлэх",
+        foundWord: "төв олдлоо",
+        noResults: "Хайлтад тохирох төв олдсонгүй. Хайлтын үгээ өөрчилж эсвэл 'Бүгд' ангиллыг сонгоно уу.",
+        servicesHead: "Үзүүлэх үйлчилгээ:", accessHead: "Хүртээмж:",
+        pinBtn: "Газрын зураг дээр цэглэх", pinnedBtn: "Зураг дээр сонгосон",
+        mapTitle: "Шуурхай хүртээмжийн газрын зураг",
+        mapSub: "Газрын зураг шууд ачаалагдана. Цэг дээр эсвэл төвийн тайлбар дээр дарж дэлгэрэнгүйг харна уу.",
+        mapNational: "Монгол Улс (Бүх 21 аймаг)", mapUB: "Улаанбаатар хот (Томруулах)",
+        pinnedLoc: "Цэглэсэн байршил", addressLabel: "Хаяг: ",
+        askAiCenter: "Энэ төвийн талаар AI туслахаас асуух",
+        surveyTitle: "Хөгжилтэй богино санал асуулга",
+        surveyQ: "Энэхүү цахим хөтөч болон төвүүдийн мэдээлэл танд хэрхэн санагдсан бэ? Доорх 6 эможиноос нэгийг сонгоно уу!",
+        noteLabel: "Хэрэв хүсвэл сэтгэгдлээ үлдээгээрэй (заавал биш):",
+        notePh: "Жишээ нь: Дарханы төвийн мэдээлэл их хэрэг боллоо...",
+        submitVote: "Санал илгээх", changeVote: "Дахин сонгох",
+        communityTitle: "Хэрэглэгчдийн нийт сэтгэгдэл", votesUnit: "санал",
+        footerTag: "Нэг улс, Нэг амь — Хүн бүрд ээлтэй, хүртээмжтэй Монгол Улс.",
+        footerHot: "Нийгмийн халамж, лавлах утас: 1800-1200 · Яаралтай тусламж: 103",
+        drawerTitle: "Тусламжийн цэс", close: "Хаах",
+        tabChat: "AI Шууд Туслах", tabSigns: "Дохионы хэлний толь",
+        chatWelcome: "Сайн байна уу! Би «Нэг улс, Нэг амь» хөтчийн туслах байна. Танд аль аймаг эсвэл дүүргийн тусламжийн төв хэрэгтэй вэ? Хүссэн асуултаа энгийн үгээр бичээрэй.",
+        chatPh: "Асуултаа энд бичнэ үү...", chatSend: "Илгээх", chatThinking: "Хариу бэлдэж байна...",
+        signTitle: "Монгол ба Олон улсын суурь дохионы хэлний толь",
+        signSub: "Хурдан харилцахад туслах 18 суурь дохио. Дохио бүр дээр гарын хэлбэр ба хөдөлгөөний энгийн тайлбартай.",
+        signPh: "Дохио хайх (жнь: туслаач, ус, эмч, баярлалаа)...",
+        handShape: "Гарын хэлбэр:", movement: "Хөдөлгөөн:",
+        cats: { all: "Бүгд", rehabilitation: "Сэргээн засах", children: "Хүүхэд ба Боловсрол", vision_hearing: "Хараа ба Сонсгол", mobility: "Хөдөлгөөн ба Протез", regional: "Аймгийн салбар төв" },
+        regs: { all: "Бүх бүс нутаг", ulaanbaatar: "Улаанбаатар", central: "Төв ба Хангай", west: "Баруун бүс", east: "Зүүн бүс", south: "Говийн бүс" },
+        signCats: { all: "Бүгд", greetings: "Мэндчилгээ", help: "Яаралтай ба Тусламж", health: "Эрүүл мэнд ба Төв", daily: "Өдөр тутам" },
+        suggestions: [
+          "Улаанбаатарт хүүхдийн сэргээн засах төв хаана байдаг вэ?",
+          "Хөдөө орон нутагт ямар дэмжлэгийн төвүүд байдаг вэ?",
+          "Сэргээн засах төвд очиход ямар бичиг баримт хэрэгтэй вэ?"
+        ]
+      },
+      en: {
+        brand: "Нэг улс, Нэг амь",
+        skip: "Skip to main content",
+        navCenters: "Centers", navMap: "Map", navSurvey: "Survey", navA11y: "Accessibility",
+        menuBtn: "Help Menu",
+        eyebrow: "Nationwide disability & rehabilitation directory across Mongolia",
+        heroTitle: "Нэг улс, Нэг амь — Accessible support centers near you",
+        heroSub: "Search rehabilitation, special education, vision, hearing, and mobility centers across Ulaanbaatar and all 21 Aimags. Tap any center description to pinpoint its exact location instantly on the map.",
+        ctaSearch: "Find a center",
+        ctaMenu: "AI Chat & Sign Dictionary",
+        statCenters: "Verified centers", statAimags: "All 21 Aimags + UB", statWcag: "Accessibility level",
+        a11yTitle: "Accessibility & Visual Comfort Settings",
+        a11ySub: "Customize contrast, brightness, font size, theme, and color intensity anytime.",
+        resetAll: "Reset all",
+        langLabel: "Language", themeLabel: "Theme", light: "Light", dark: "Dark",
+        disableColors: "Disable Vibrant Colors", colorsOn: "Calm monochrome active", colorsOff: "Vibrant colors active",
+        contrastLabel: "Contrast", cNormal: "Normal", cHigh: "High", cMax: "Maximum",
+        fontSizeLabel: "Font Size", brightnessLabel: "Brightness",
+        dirTitle: "All Help & Rehabilitation Centers in Mongolia",
+        dirHint: "Tip: Tap any center's description card to pinpoint and highlight its exact location on the map.",
+        searchPh: "Search every center by name, aimag, district, or service (e.g., Khuvsgul, wheelchair, hearing)...",
+        clear: "Clear",
+        foundWord: "centers found",
+        noResults: "No centers matched your search. Try another keyword or switch back to 'All'.",
+        servicesHead: "Services:", accessHead: "Accessibility:",
+        pinBtn: "Pinpoint on map", pinnedBtn: "Pinned on map",
+        mapTitle: "Instant Readable Mongolia Map",
+        mapSub: "Loads instantly with high-clarity aimag boundaries. Click any pin or center description to inspect.",
+        mapNational: "All Mongolia (21 Aimags)", mapUB: "Ulaanbaatar Zoom View",
+        pinnedLoc: "Pinned Location", addressLabel: "Address: ",
+        askAiCenter: "Ask AI Assistant about this center",
+        surveyTitle: "Quick & Fun Emoji Survey",
+        surveyQ: "How did this guide and center finder feel for you today? Pick one of the 6 emojis below!",
+        noteLabel: "Optional short note (not required):",
+        notePh: "Example: Finding the Darkhan center was super easy...",
+        submitVote: "Submit my emoji", changeVote: "Pick another emoji",
+        communityTitle: "Community mood tally", votesUnit: "responses",
+        footerTag: "Нэг улс, Нэг амь — Building an accessible, supportive Mongolia for everyone.",
+        footerHot: "National Welfare Helpline: 1800-1200 · Emergency Medical: 103",
+        drawerTitle: "Support & Accessibility Menu", close: "Close",
+        tabChat: "Live AI Chatbot", tabSigns: "Hand Sign Dictionary",
+        chatWelcome: "Hello! I am your live assistant for Нэг улс, Нэг амь. Which aimag, city, or type of support center are you looking for? Ask me anything in simple language.",
+        chatPh: "Type your question here...", chatSend: "Send", chatThinking: "Thinking...",
+        signTitle: "Everyday Hand Sign Dictionary",
+        signSub: "18 essential everyday and support signs with clear handshape illustrations and step-by-step instructions.",
+        signPh: "Search hand signs (e.g., help, water, doctor, thank you)...",
+        handShape: "Hand shape:", movement: "Movement:",
+        cats: { all: "All", rehabilitation: "Rehabilitation", children: "Children & School", vision_hearing: "Vision & Hearing", mobility: "Mobility & Prosthetics", regional: "Regional Aimag Hubs" },
+        regs: { all: "All regions", ulaanbaatar: "Ulaanbaatar", central: "Central & Khangai", west: "Western Aimags", east: "Eastern Aimags", south: "Gobi Region" },
+        signCats: { all: "All", greetings: "Greetings", help: "Help & Urgency", health: "Health & Center", daily: "Daily Needs" },
+        suggestions: [
+          "Where are children's rehabilitation centers in Ulaanbaatar?",
+          "Which support centers exist in rural Aimags?",
+          "What documents should I bring to a rehabilitation center?"
+        ]
+      }
+    };
+
+    const CENTERS = [
+      { id: "ub-nrdc", cat: "rehabilitation", reg: "ulaanbaatar", ub: true, mx: 505, my: 190, ux: 205, uy: 175, phone: "+976 7012-7744",
+        mn: { name: "Сэргээн Засалт, Хөгжлийн Үндэсний Төв", area: "Улаанбаатар · Баянгол дүүрэг", addr: "Баянгол дүүрэг, 16-р хороо, Амарсанаагийн гудамж 14", desc: "Хөгжлийн бэрхшээлтэй иргэдэд сэргээн засах эмчилгээ, протез ортопед, хөдөлмөрийн чадвар сэргээх үйлчилгээ үзүүлдэг улсын гол төв.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Хөдөлгөөн ба хөдөлмөр засал", "Протез, ортопедийн үйлдвэр", "Сэтгэл зүй ба нийгмийн зөвлөгөө"], acc: ["Тэргэнцэрийн налуу зам", "Өргөн цахилгаан шат", "Товгор зам ба дохионы орчуулагч"] },
+        en: { name: "National Rehabilitation and Development Center", area: "Ulaanbaatar · Bayangol District", addr: "16th Khoroo, Bayangol District, Amarsanaa Street 14", desc: "Mongolia's primary national hub offering physical rehabilitation, prosthetics, occupational therapy, and vocational support.", hrs: "Mon–Fri 08:30–17:30", srv: ["Physical & occupational therapy", "Prosthetics & orthotics workshop", "Counseling & vocational guidance"], acc: ["Wheelchair ramps", "Accessible elevators", "Tactile floor guides & sign interpreter"] }
+      },
+      { id: "ub-child-rehab", cat: "children", reg: "ulaanbaatar", ub: true, mx: 498, my: 188, ux: 110, uy: 165, phone: "+976 7018-4512",
+        mn: { name: "Хүүхдийн Сэргээн Засах, Хөгжлийн Төв", area: "Улаанбаатар · Сонгинохайрхан дүүрэг", addr: "Сонгинохайрхан дүүрэг, 1-р хороолол, Өнөр хорооллын дэргэд", desc: "Хөгжлийн бэрхшээлтэй хүүхдүүдэд эрт илрүүлэг, хэл яриа засал, усан ба хөдөлгөөн заслын цогц дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:00", srv: ["Хүүхдийн хэл засал", "Усан эмчилгээ ба массаж", "Эцэг эхийн дэмжих сургалт"], acc: ["Түшлэгтэй коридор", "Хүүхдийн тэргэнцрийн зам", "Зөөлөн гэрэлтүүлэгтэй өрөө"] },
+        en: { name: "Children's Rehabilitation and Development Center", area: "Ulaanbaatar · Songinokhairkhan District", addr: "1st Microdistrict, Songinokhairkhan District, near Unur Residential Area", desc: "Dedicated pediatric center providing early intervention, speech therapy, hydrotherapy, and gentle motor development.", hrs: "Mon–Fri 08:30–17:00", srv: ["Pediatric speech therapy", "Hydrotherapy & therapeutic massage", "Family caregiver training"], acc: ["Supported handrails", "Stroller & wheelchair access", "Sensory-friendly calm rooms"] }
+      },
+      { id: "ub-blind-assoc", cat: "vision_hearing", reg: "ulaanbaatar", ub: true, mx: 507, my: 187, ux: 295, uy: 155, phone: "+976 1132-8941",
+        mn: { name: "Монголын Хараагүйчүүдийн Үндэсний Холбооны Төв", area: "Улаанбаатар · Сүхбаатар дүүрэг", addr: "Сүхбаатар дүүрэг, 8-р хороо, Их тойруу 42", desc: "Харааны бэрхшээлтэй иргэдэд брайль бичиг, аудио номын сан, бие даан амьдрах ур чадварын сургалт явуулдаг төв.", hrs: "Даваа–Баасан 09:00–18:00", srv: ["Брайль ном ба хэвлэл", "Дэлгэц уншигч компьютерын сургалт", "Бариа засалч бэлтгэх дамжаа"], acc: ["Брайль тэмдэглэгээ", "Дуут дохио ба товгор зам", "Хөтөч ажилтан"] },
+        en: { name: "Mongolian National Federation of the Blind Center", area: "Ulaanbaatar · Sukhbaatar District", addr: "8th Khoroo, Sukhbaatar District, Ikh Toiruu 42", desc: "Provides Braille literacy, audio book library, screen-reader tech training, and independent living skills.", hrs: "Mon–Fri 09:00–18:00", srv: ["Braille books & tactile printing", "Screen-reader digital training", "Certified massage therapy training"], acc: ["Braille room signage", "Audio cues & tactile paths", "On-site orientation staff"] }
+      },
+      { id: "ub-deaf-assoc", cat: "vision_hearing", reg: "ulaanbaatar", ub: true, mx: 504, my: 185, ux: 250, uy: 130, phone: "+976 1131-6520",
+        mn: { name: "Монголын Дүлий Иргэдийн Холбоо ба Дохионы Орчуулгын Төв", area: "Улаанбаатар · Чингэлтэй дүүрэг", addr: "Чингэлтэй дүүрэг, 4-р хороо, Бага тойруу 18", desc: "Сонсголын бэрхшээлтэй иргэдэд Монгол дохионы хэлний орчуулга, видео дуудлагын дэмжлэг, олон нийтийн зөвлөгөө өгдөг.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Дохионы хэлний орчуулга", "Видео тусламжийн шугам", "Сонсголын аппарат зөвлөгөө"], acc: ["Өдөр бүр дохионы орчуулагч", "Харааны гэрлэн дохиолол", "Нээлттэй гэрэлтүүлэг"] },
+        en: { name: "Mongolian Association of the Deaf & Sign Language Hub", area: "Ulaanbaatar · Chingeltei District", addr: "4th Khoroo, Chingeltei District, Baga Toiruu 18", desc: "Offers Mongolian Sign Language (MSL) interpretation, video-relay support, and community advocacy.", hrs: "Mon–Fri 09:00–17:30", srv: ["Sign language interpretation", "Video relay assistance", "Hearing aid guidance"], acc: ["Full-time sign interpreters", "Visual alert beacons", "High-visibility lighting"] }
+      },
+      { id: "ub-school-29", cat: "children", reg: "ulaanbaatar", ub: true, mx: 508, my: 184, ux: 325, uy: 110, phone: "+976 1135-1029",
+        mn: { name: "Нийслэлийн тусгай хэрэгцээт 29-р сургууль", area: "Улаанбаатар · Сүхбаатар дүүрэг", addr: "Сүхбаатар дүүрэг, 11-р хороо, Ногоон нуурын гудамж", desc: "Сонсголын бэрхшээлтэй хүүхдүүдэд дохионы хэл, ерөнхий боловсрол, урлаг спортын авьяас хөгжүүлэлт олгодог сургууль.", hrs: "Даваа–Баасан 08:00–17:00", srv: ["Дохионы хэл дээрх сургалт", "Дотуур байр ба асрамж", "Мэргэжлийн чиг баримжаа"], acc: ["Дохионы хэлний багш нар", "Харааны хонх систем", "Аюулгүй тоглоомын талбай"] },
+        en: { name: "Ulaanbaatar Special School No. 29 (Deaf & Hard of Hearing)", area: "Ulaanbaatar · Sukhbaatar District", addr: "11th Khoroo, Sukhbaatar District, Nogoon Nuur Street", desc: "Specialized school supporting deaf and hard-of-hearing students with sign-bilingual education and vocational arts.", hrs: "Mon–Fri 08:00–17:00", srv: ["Sign-bilingual curriculum", "Accessible student boarding", "Vocational & arts workshops"], acc: ["Fluent sign teachers", "Visual bell alerts", "Inclusive schoolyard"] }
+      },
+      { id: "ub-school-116", cat: "children", reg: "ulaanbaatar", ub: true, mx: 506, my: 183, ux: 285, uy: 100, phone: "+976 1135-0116",
+        mn: { name: "Харааны бэрхшээлтэй хүүхдийн 116-р сургууль", area: "Улаанбаатар · Сүхбаатар дүүрэг", addr: "Сүхбаатар дүүрэг, 9-р хороо, Их тойруугийн хойд хэсэг", desc: "Хараагүй болон сул хараатай сурагчдад брайль бичиг, хөгжим, бие даан зорчих чадвар эзэмшүүлдэг тусгай сургууль.", hrs: "Даваа–Баасан 08:00–17:00", srv: ["Брайль ба том үсгийн сурах бичиг", "Хөгжим ба уран бүтээл", "Зүг чиг олох сургалт"], acc: ["Бүх шат товгор замтай", "Төгөлдөр хуур ба аудио анги", "Брайль хаягжуулалт"] },
+        en: { name: "Special School No. 116 (Blind & Visually Impaired)", area: "Ulaanbaatar · Sukhbaatar District", addr: "9th Khoroo, Sukhbaatar District, North Ikh Toiruu", desc: "Dedicated school for blind and low-vision children featuring Braille, adaptive music, and orientation mobility.", hrs: "Mon–Fri 08:00–17:00", srv: ["Braille & large-print textbooks", "Music & tactile arts", "Orientation & mobility coaching"], acc: ["Full tactile corridors", "Audio learning labs", "Braille door plaques"] }
+      },
+      { id: "ub-wheelchair-hub", cat: "mobility", reg: "ulaanbaatar", ub: true, mx: 511, my: 191, ux: 375, uy: 185, phone: "+976 7015-3309",
+        mn: { name: "Монголын Тэргэнцэртэй Иргэдийн Үндэсний Холбоо", area: "Улаанбаатар · Баянзүрх дүүрэг", addr: "Баянзүрх дүүрэг, 3-р хороо, Энхтайваны өргөн чөлөө 84", desc: "Тэргэнцэр тохируулга, засвар үйлчилгээ, жолоодлогын сургалт болон хүртээмжтэй орчны зөвлөгөө үзүүлдэг төв.", hrs: "Даваа–Баасан 09:30–17:30", srv: ["Тэргэнцэр тохируулга ба засвар", "Бие даан зорчих сургалт", "Эрх зүй ба ажил хөдөлмөрийн дэмжлэг"], acc: ["100% саадгүй 1-р давхар", "Өргөн ариун цэврийн өрөө", "Тэргэнцрийн зогсоол"] },
+        en: { name: "Mongolian Wheelchair Users Association", area: "Ulaanbaatar · Bayanzurkh District", addr: "3rd Khoroo, Bayanzurkh District, Peace Avenue 84", desc: "Provides wheelchair fitting, repair workshop, peer mobility mentoring, and accessible housing advice.", hrs: "Mon–Fri 09:30–17:30", srv: ["Wheelchair fitting & repair", "Independent mobility training", "Employment & rights advocacy"], acc: ["Step-free ground floor", "Accessible restrooms", "Dedicated accessible parking"] }
+      },
+      { id: "ub-khanuul-autism", cat: "children", reg: "ulaanbaatar", ub: true, mx: 504, my: 196, ux: 245, uy: 245, phone: "+976 7711-2840",
+        mn: { name: "Аутизм ба Хөгжлийн Дэмжлэгийн Төв (Хан-Уул)", area: "Улаанбаатар · Хан-Уул дүүрэг", addr: "Хан-Уул дүүрэг, 15-р хороо, Чингисийн өргөн чөлөө", desc: "Аутизмын хүрээний болон оюуны онцлогтой хүүхэд, залууст зөөлөн орчинд зан үйл, харилцааны засал хийдэг.", hrs: "Даваа–Бямба 09:00–17:00", srv: ["Харилцаа ба зан үйлийн засал", "Мэдрэхүйн өрөөний дэмжлэг", "Гэр бүлийн зөвлөгөө"], acc: ["Дуу чимээ тусгаарлалт", "Зөөлөн өнгөтэй тайван орчин", "Газрын түвшний орох хаалга"] },
+        en: { name: "Autism & Neurodevelopmental Support Center (Khan-Uul)", area: "Ulaanbaatar · Khan-Uul District", addr: "15th Khoroo, Khan-Uul District, Chinggis Avenue", desc: "Calm sensory-safe center supporting children and youth with autism and neurodevelopmental needs.", hrs: "Mon–Sat 09:00–17:00", srv: ["Communication & behavioral therapy", "Sensory integration rooms", "Parent peer circles"], acc: ["Acoustic noise-dampening", "Low-glare calm palette", "Zero-step entrance"] }
+      },
+      { id: "ub-nalaikh-baganuur", cat: "rehabilitation", reg: "ulaanbaatar", ub: true, mx: 525, my: 196, ux: 430, uy: 230, phone: "+976 7023-4190",
+        mn: { name: "Налайх ба Багануур Дүүргийн Сэргээн Засах Салбар", area: "Улаанбаатар · Налайх дүүрэг", addr: "Налайх дүүрэг, 2-р хороо, Эмнэлгийн цогцолборын дэргэд", desc: "Алслагдсан дүүргийн иргэдэд гэрээр сэргээн засах зөвлөгөө, туслах хэрэгсэл олгох дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:00", srv: ["Физик эмчилгээ", "Туслах хэрэгсэл түр олгох", "Гэрээр эргэх үйлчилгээ"], acc: ["Өргөн налуу зам", "Амархан уншигдах хаяг", "Тэргэнцэртэй хүрэх зогсоол"] },
+        en: { name: "Nalaikh & Baganuur Community Rehabilitation Branch", area: "Ulaanbaatar · Nalaikh District", addr: "2nd Khoroo, Nalaikh District, beside District Health Complex", desc: "Serves eastern outer districts with outpatient physiotherapy, assistive device loans, and home-care outreach.", hrs: "Mon–Fri 08:30–17:00", srv: ["Outpatient physiotherapy", "Assistive device lending", "Home-visit care team"], acc: ["Wide entry ramp", "Large high-contrast signage", "Accessible drop-off zone"] }
+      },
+      { id: "aimag-darkhan", cat: "regional", reg: "central", ub: false, mx: 478, my: 142, phone: "+976 7037-5120",
+        mn: { name: "Дархан-Уул Аймгийн Хөгжлийн Бэрхшээлтэй Хүний Хөгжлийн Төв", area: "Дархан-Уул аймаг · Дархан хот", addr: "Шинэ Дархан, 9-р баг, Нийгмийн хамгааллын өргөн чөлөө", desc: "Дархан хот болон ойролцоох сумдын иргэдэд хөдөлгөөн засал, хүүхдийн хөгжил, хөдөлмөр эрхлэлтийн тусламж үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Сэргээн засах дасгал", "Хүүхдийн хөгжлийн өрөө", "Жижиг дунд бизнес зөвлөгөө"], acc: ["Цахилгаан шат ба налуу зам", "Дохионы хэлний орчуулагч", "Брайль самбар"] },
+        en: { name: "Darkhan-Uul Aimag Disability Development Center", area: "Darkhan-Uul Aimag · Darkhan", addr: "9th Bag, New Darkhan, Social Protection Avenue", desc: "Modern northern regional center delivering physical therapy, pediatric care, and employment coaching.", hrs: "Mon–Fri 08:30–17:30", srv: ["Rehabilitation exercise hall", "Child development room", "Livelihood & job coaching"], acc: ["Elevator & ramps", "Sign language staff", "Braille directory board"] }
+      },
+      { id: "aimag-orkhon", cat: "rehabilitation", reg: "central", ub: false, mx: 446, my: 156, phone: "+976 7035-8410",
+        mn: { name: "Орхон Аймгийн «Итгэл» Сэргээн Засах, Дэмжих Төв", area: "Орхон аймаг · Эрдэнэт хот", addr: "Баян-Өндөр сум, Согоот баг, Эрдэнэт төв", desc: "Эрдэнэт хотын хөгжлийн бэрхшээлтэй иргэдэд усан засал, протезийн засвар, өдөр өнжүүлэх үйлчилгээ үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Сэргээн засах эмчилгээ", "Өдөр өнжүүлэх хөтөлбөр", "Туслах хэрэгслийн үйлчилгээ"], acc: ["Түшлэгтэй өргөн шат", "Саадгүй ариун цэврийн өрөө", "Тэргэнцрийн оролт"] },
+        en: { name: "Orkhon Aimag 'Itgel' Rehabilitation Center (Erdenet)", area: "Orkhon Aimag · Erdenet", addr: "Sogoot Bag, Bayan-Undur Soum, Erdenet", desc: "Full-service center in Erdenet offering hydro-rehab, mobility aid repair, and adult day programs.", hrs: "Mon–Fri 08:30–17:30", srv: ["Medical rehabilitation", "Adult & youth day center", "Mobility aid adjustments"], acc: ["Wide double-rail paths", "Accessible washrooms", "Step-free entry"] }
+      },
+      { id: "aimag-selenge", cat: "regional", reg: "central", ub: false, mx: 486, my: 118, phone: "+976 7036-2290",
+        mn: { name: "Сэлэнгэ Аймгийн Дэмжлэг ба Халамжийн Төв", area: "Сэлэнгэ аймаг · Сүхбаатар хот", addr: "Сүхбаатар сум, 4-р баг, Төв талбайн баруун талд", desc: "Сэлэнгэ аймгийн иргэдэд хараа, сонсголын туслах хэрэгсэл, нийгмийн халамжийн зөвлөгөө олгодог.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Туслах хэрэгсэл олголт", "Халамж ба тэтгэмжийн зөвлөгөө", "Сэргээн засах кабинет"], acc: ["Налуу зам", "Түргэн тусламжийн дуудлага", "Тод хаягжуулалт"] },
+        en: { name: "Selenge Aimag Support & Care Center (Sukhbaatar)", area: "Selenge Aimag · Sukhbaatar", addr: "4th Bag, Sukhbaatar Soum, West of Central Square", desc: "Connects families across northern soums to assistive devices, disability benefits, and therapy.", hrs: "Mon–Fri 09:00–17:30", srv: ["Assistive equipment distribution", "Welfare & rights counseling", "Physiotherapy room"], acc: ["Entry ramp", "Priority front desk", "High-contrast signs"] }
+      },
+      { id: "aimag-tuv", cat: "regional", reg: "central", ub: false, mx: 484, my: 214, phone: "+976 7027-3450",
+        mn: { name: "Төв Аймгийн Хүүхэд, Гэр Бүлийн Хүртээмжийн Төв", area: "Төв аймаг · Зуунмод хот", addr: "Зуунмод сум, Номт баг, Аймгийн нэгдсэн эмнэлгийн дэргэд", desc: "Төв аймгийн сумдаас ирэх иргэдэд явуулын ба суурин сэргээн засах эмчилгээ, хүүхдийн хөгжлийн үйлчилгээ үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:00", srv: ["Явуулын сэргээн засах баг", "Хүүхдийн хэл ба хөдөлгөөн засал", "Эцэг эхийн зөвлөгөө"], acc: ["1-р давхрын саадгүй орц", "Зөөлөн суудалтай хүлээлгийн хэсэг", "Өргөн хаалга"] },
+        en: { name: "Tuv Aimag Inclusive Family & Rehabilitation Hub (Zuunmod)", area: "Tuv Aimag · Zuunmod", addr: "Nomt Bag, Zuunmod Soum, near Aimag Hospital", desc: "Provides clinic and mobile outreach rehabilitation for families living across Tuv Aimag.", hrs: "Mon–Fri 08:30–17:00", srv: ["Mobile rural outreach team", "Child speech & motor therapy", "Caregiver support"], acc: ["Ground-floor barrier-free entry", "Restful waiting area", "Wide doorways"] }
+      },
+      { id: "aimag-arkhangai", cat: "regional", reg: "central", ub: false, mx: 356, my: 196, phone: "+976 7033-2815",
+        mn: { name: "Архангай Аймгийн Хөгжлийн Бэрхшээлтэй Хүний Төв", area: "Архангай аймаг · Цэцэрлэг хот", addr: "Эрдэнэбулган сум, 2-р баг, Булган уулын өвөрт", desc: "Хангайн бүсийн иргэдэд физик эмчилгээ, хараагүйчүүдийн болон дүлий иргэдийн уулзалтын орчин бүрдүүлдэг.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Физик ба зүү эмчилгээ", "Нийгмийн ажилтны зөвлөгөө", "Хүүхдийн тоглоомын засал"], acc: ["Налуу шат", "Түшлэгтэй коридор", "Ариун цэврийн тусгай өрөө"] },
+        en: { name: "Arkhangai Aimag Disability Support Center (Tsetserleg)", area: "Arkhangai Aimag · Tsetserleg", addr: "2nd Bag, Erdenebulgan Soum, Tsetserleg", desc: "Regional hub in Tsetserleg supporting physical therapy, peer groups, and rural assistive aid.", hrs: "Mon–Fri 09:00–17:30", srv: ["Physical & traditional therapy", "Social worker advocacy", "Play therapy for children"], acc: ["Access ramp", "Hallway grab bars", "Adapted restroom"] }
+      },
+      { id: "aimag-uvurkhangai", cat: "rehabilitation", reg: "central", ub: false, mx: 398, my: 256, phone: "+976 7032-4911",
+        mn: { name: "Өвөрхангай Аймгийн «Өршөөл» Сэргээн Засах Төв", area: "Өвөрхангай аймаг · Арвайхээр хот", addr: "Арвайхээр сум, 5-р баг, Халамжийн төвийн байр", desc: "Өвөрхангай аймгийн хүүхэд, ахмад болон хөгжлийн бэрхшээлтэй иргэдэд сэргээн засах, сургалт явуулдаг.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Хөдөлгөөн засал", "Хөдөлмөрийн чадвар сэргээх сургалт", "Гэрээр туслах үйлчилгээ"], acc: ["Тэргэнцрийн налуу зам", "Энгийн ойлгомжтой чиглүүлэгч", "Өргөн үүд"] },
+        en: { name: "Uvurkhangai Aimag Rehabilitation Center (Arvaikheer)", area: "Uvurkhangai Aimag · Arvaikheer", addr: "5th Bag, Arvaikheer Soum, Welfare Complex", desc: "Serves Arvaikheer and nearby soums with physiotherapy, daily living workshops, and mobility loans.", hrs: "Mon–Fri 08:30–17:30", srv: ["Physical therapy", "Life-skills training", "Home support visits"], acc: ["Wheelchair ramp", "Clear pictorial signs", "Wide entrance"] }
+      },
+      { id: "aimag-bulgan", cat: "regional", reg: "central", ub: false, mx: 422, my: 148, phone: "+976 7034-2108",
+        mn: { name: "Булган Аймгийн Хөгжлийн Бэрхшээлтэй Иргэдийн Төв", area: "Булган аймаг · Булган хот", addr: "Булган сум, 3-р баг, Найрамдлын гудамж", desc: "Булган аймгийн иргэдэд эрүүл мэндийн зөвлөгөө, сэргээн засах гимнастик, олон нийтийн дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 09:00–17:00", srv: ["Эмчилгээний биеийн тамир", "Бүртгэл ба халамжийн тусламж", "Сайн дурын тусламж"], acc: ["Тэгш шалтай 1-р давхар", "Шатны бариул", "Тод гэрэл"] },
+        en: { name: "Bulgan Aimag Community Disability Center", area: "Bulgan Aimag · Bulgan", addr: "3rd Bag, Bulgan Soum, Nairamdal Street", desc: "Community resource center offering gentle rehab exercise, peer support, and benefit applications.", hrs: "Mon–Fri 09:00–17:00", srv: ["Therapeutic gymnastics", "Benefit registration help", "Peer volunteer network"], acc: ["Level ground floor", "Stair handrails", "Bright clear lighting"] }
+      },
+      { id: "aimag-khuvsgul", cat: "regional", reg: "central", ub: false, mx: 332, my: 102, phone: "+976 7038-4510",
+        mn: { name: "Хөвсгөл Аймгийн Сэргээн Засах, Хүртээмжийн Төв", area: "Хөвсгөл аймаг · Мөрөн хот", addr: "Мөрөн сум, 8-р баг, Эрүүл мэндийн гудамж", desc: "Хөвсгөл аймгийн 23 сумын хүүхэд, насанд хүрэгчдэд физик эмчилгээ, хүүхдийн хөгжил, туслах хэрэгсэл олгодог.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Хүүхдийн хөгжлийн үнэлгээ", "Физик эмчилгээ ба массаж", "Зөөлөн сургалтын өрөө"], acc: ["Дулаан налуу зам", "Ариун цэврийн тусгай өрөө", "Дохионы хэлний анхан шатны ажилтан"] },
+        en: { name: "Khuvsgul Aimag Rehabilitation & Inclusion Center (Murun)", area: "Khuvsgul Aimag · Murun", addr: "8th Bag, Murun Soum, Health Street", desc: "Supports all 23 soums of Khuvsgul with physical rehabilitation, child early intervention, and aids.", hrs: "Mon–Fri 08:30–17:30", srv: ["Child development screening", "Physiotherapy & massage", "Sensory learning room"], acc: ["Heated enclosed ramp", "Accessible restroom", "Basic sign-trained staff"] }
+      },
+      { id: "aimag-bayankhongor", cat: "regional", reg: "central", ub: false, mx: 312, my: 274, phone: "+976 7044-2790",
+        mn: { name: "Баянхонгор Аймгийн Хөгжлийн Бэрхшээлтэй Хүний Төв", area: "Баянхонгор аймаг · Баянхонгор хот", addr: "Баянхонгор сум, Номгон баг, Соёлын өргөн чөлөө", desc: "Баянхонгор аймгийн иргэдэд сэргээн засах дасгал, бүтээлч урлан, орон нутгийн дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Дасгал ба физик засал", "Гар урлал ба ажлын байр", "Эрхийн зөвлөгөө"], acc: ["Налуу шат", "Тэргэнцрийн оролт", "Том үсэгтэй самбар"] },
+        en: { name: "Bayankhongor Aimag Disability Support Hub", area: "Bayankhongor Aimag · Bayankhongor", addr: "Nomgon Bag, Bayankhongor Soum, Culture Avenue", desc: "Offers physical therapy, adaptive crafts workshop, and direct social welfare guidance.", hrs: "Mon–Fri 09:00–17:30", srv: ["Rehab exercise therapy", "Adaptive crafts workshop", "Rights & welfare advice"], acc: ["Entry ramp", "Wheelchair accessible halls", "Large-print info boards"] }
+      },
+      { id: "aimag-bayan-ulgii", cat: "regional", reg: "west", ub: false, mx: 92, my: 145, phone: "+976 7042-3180",
+        mn: { name: "Баян-Өлгий Аймгийн Хөгжлийн Бэрхшээлтэй Иргэдийн Төв", area: "Баян-Өлгий аймаг · Өлгий хот", addr: "Өлгий сум, 3-р баг, Ховд голын эрэг орчим", desc: "Казах болон Монгол хэл дээр зөвлөгөө өгч, хүүхдийн хөгжил, сэргээн засах, хараа сонсголын дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Сэргээн засах өрөө", "Хүүхэд ба гэр бүлийн зөвлөгөө", "Казах, Монгол хэлний дэмжлэг"], acc: ["Газрын түвшний хаалга", "Хүртээмжтэй ариун цэврийн өрөө", "Хүлээлгийн сандал"] },
+        en: { name: "Bayan-Ulgii Aimag Inclusive Support Center (Ulgii)", area: "Bayan-Ulgii Aimag · Ulgii", addr: "3rd Bag, Ulgii Soum, near Khovd River", desc: "Bilingual Kazakh/Mongolian support center offering rehab therapy, child care, and assistive aid access.", hrs: "Mon–Fri 09:00–17:30", srv: ["Rehab therapy room", "Child & family counseling", "Kazakh & Mongolian staff"], acc: ["Step-free entrance", "Accessible toilet", "Ergonomic seating"] }
+      },
+      { id: "aimag-uvs", cat: "regional", reg: "west", ub: false, mx: 158, my: 118, phone: "+976 7045-2614",
+        mn: { name: "Увс Аймгийн Сэргээн Засах, Дэмжих Төв", area: "Увс аймаг · Улаангом хот", addr: "Улаангом сум, 6-р баг, Төв цэнгэлдэхийн дэргэд", desc: "Увс аймгийн иргэдэд физик эмчилгээ, хөдөлгөөний туслах хэрэгсэл, хүүхдийн хөгжлийн дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Физик ба дулаан эмчилгээ", "Тэргэнцэр ба таяг олгох", "Хүүхдийн сургалт"], acc: ["Налуу шат", "Түшлэгтэй зам", "Тод тэмдэглэгээ"] },
+        en: { name: "Uvs Aimag Rehabilitation & Care Center (Ulaangom)", area: "Uvs Aimag · Ulaangom", addr: "6th Bag, Ulaangom Soum, near Central Stadium", desc: "Western regional resource providing physiotherapy, mobility equipment loans, and pediatric therapy.", hrs: "Mon–Fri 08:30–17:30", srv: ["Physio & heat therapy", "Wheelchair & crutch loans", "Inclusive child sessions"], acc: ["Ramped entrance", "Handrail corridors", "Clear visual markers"] }
+      },
+      { id: "aimag-khovd", cat: "rehabilitation", reg: "west", ub: false, mx: 150, my: 208, phone: "+976 7043-3905",
+        mn: { name: "Ховд Аймгийн Баруун Бүсийн Сэргээн Засах Төв", area: "Ховд аймаг · Ховд хот", addr: "Жаргалант сум, Буянт баг, Бүсийн оношилгоо эмчилгээний төвийн дэргэд", desc: "Баруун 5 аймгийн иргэдэд протез ортопед, хөдөлгөөн засал, сонсгол харааны үнэлгээ хийдэг бүсийн том төв.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Бүсийн протез засвар", "Сэргээн засах хэвтэн эмчлүүлэх тасаг", "Дохионы хэлний сургалт"], acc: ["Лифт ба өргөн налуу зам", "Брайль хаяг", "Товгор зам"] },
+        en: { name: "Khovd Western Regional Rehabilitation Center", area: "Khovd Aimag · Khovd", addr: "Buyant Bag, Jargalant Soum, beside Regional Diagnostic Center", desc: "Major western regional center offering orthotics, physical rehab, and vision/hearing assessments.", hrs: "Mon–Fri 08:30–17:30", srv: ["Regional orthotic workshop", "Inpatient rehabilitation wing", "Sign language workshops"], acc: ["Elevator & wide ramps", "Braille room numbers", "Tactile paving"] }
+      },
+      { id: "aimag-zavkhan", cat: "regional", reg: "west", ub: false, mx: 245, my: 168, phone: "+976 7046-2477",
+        mn: { name: "Завхан Аймгийн «Энэрэл» Хөгжлийн Төв", area: "Завхан аймаг · Улиастай хот", addr: "Улиастай сум, Жинст баг, Халамжийн гудамж", desc: "Завхан аймгийн хөгжлийн бэрхшээлтэй иргэдэд сэтгэл зүйн зөвлөгөө, хөдөлгөөн засал, гэрээр асрах тусламж үзүүлдэг.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Сэтгэл зүй ба нийгмийн дэмжлэг", "Дасгал хөдөлгөөн", "Сумдын явуулын баг"], acc: ["Налуу шат", "Түшлэгтэй суудал", "Тод хаяг"] },
+        en: { name: "Zavkhan Aimag 'Enerel' Disability Center (Uliastai)", area: "Zavkhan Aimag · Uliastai", addr: "Jinst Bag, Uliastai Soum, Welfare Street", desc: "Supports Uliastai and mountain soums with counseling, gentle physical rehab, and caregiver training.", hrs: "Mon–Fri 09:00–17:30", srv: ["Psychological & peer support", "Guided movement therapy", "Rural soum outreach"], acc: ["Entry ramp", "Supportive seating", "High-contrast signs"] }
+      },
+      { id: "aimag-govi-altai", cat: "regional", reg: "west", ub: false, mx: 222, my: 268, phone: "+976 7048-2190",
+        mn: { name: "Говь-Алтай Аймгийн Сэргээн Засах, Дэмжих Төв", area: "Говь-Алтай аймаг · Алтай хот", addr: "Есөнбулаг сум, Баяншанд баг, Эмнэлгийн гудамж", desc: "Говь-Алтай аймгийн иргэдэд физик эмчилгээ, туслах хэрэгслийн хангамж, хүүхдийн хэл заслын үйлчилгээ хүргэдэг.", hrs: "Даваа–Баасан 09:00–17:00", srv: ["Физик ба хөдөлмөр засал", "Хүүхдийн хэл засал", "Халамжийн зөвлөгөө"], acc: ["Саадгүй орох хаалга", "Ариун цэврийн тусгай өрөө", "Гэрэлтэй коридор"] },
+        en: { name: "Govi-Altai Aimag Support & Rehabilitation Center (Altai)", area: "Govi-Altai Aimag · Altai", addr: "Bayanshand Bag, Yesunbulag Soum, Hospital Street", desc: "Delivers physiotherapy, mobility supplies, and children's speech support across Govi-Altai.", hrs: "Mon–Fri 09:00–17:00", srv: ["Physical & occupational care", "Speech therapy", "Benefits assistance"], acc: ["Zero-step door", "Accessible washroom", "Well-lit corridors"] }
+      },
+      { id: "aimag-omnogovi", cat: "rehabilitation", reg: "south", ub: false, mx: 442, my: 374, phone: "+976 7053-3720",
+        mn: { name: "Өмнөговь Аймгийн «Говийн Нар» Сэргээн Засах Төв", area: "Өмнөговь аймаг · Даланзадгад хот", addr: "Даланзадгад сум, 4-р баг, Хөгжлийн гудамж", desc: "Өмнөд говийн бүсийн хамгийн том сэргээн засах төв — усан засал, хүүхдийн анги, ажлын байрны сургалттай.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Усан ба физик эмчилгээ", "Хүүхдийн мэдрэхүйн анги", "Ажлын байр бэлтгэх урлан"], acc: ["Бүрэн тэргэнцрийн хүртээмж", "Дохионы хэлний орчуулагч", "Сэрүүцүүлэгчтэй амралтын өрөө"] },
+        en: { name: "Omnogovi Aimag 'Gobi Sun' Rehabilitation Center (Dalanzadgad)", area: "Omnogovi Aimag · Dalanzadgad", addr: "4th Bag, Dalanzadgad Soum, Development Street", desc: "Southern Gobi's premier center featuring hydrotherapy, inclusive children's classes, and job training.", hrs: "Mon–Fri 08:30–17:30", srv: ["Hydro & physical therapy", "Sensory kids classroom", "Vocational workshop"], acc: ["Full wheelchair access", "Sign interpreter available", "Climate-controlled rest area"] }
+      },
+      { id: "aimag-dundgovi", cat: "regional", reg: "south", ub: false, mx: 482, my: 294, phone: "+976 7059-2504",
+        mn: { name: "Дундговь Аймгийн Хөгжлийн Бэрхшээлтэй Хүний Төв", area: "Дундговь аймаг · Мандалговь хот", addr: "Сайнцагаан сум, 7-р баг, Энхтайваны гудамж", desc: "Дундговь аймгийн иргэдэд хөдөлгөөн засал, туслах хэрэгслийн зөвлөгөө, ахмадын дэмжлэг үзүүлдэг.", hrs: "Даваа–Баасан 09:00–17:00", srv: ["Хөдөлгөөн засал", "Таяг ба тэргэнцрийн зөвлөгөө", "Олон нийтийн бүлэг"], acc: ["Налуу орц", "Зөөлөн гэрэл", "Өргөн шат"] },
+        en: { name: "Dundgovi Aimag Disability Support Center (Mandalgovi)", area: "Dundgovi Aimag · Mandalgovi", addr: "7th Bag, Saintsagaan Soum, Peace Street", desc: "Community center in Mandalgovi offering physical rehab, assistive aids, and elder mobility support.", hrs: "Mon–Fri 09:00–17:00", srv: ["Movement therapy", "Mobility aid fitting", "Community peer group"], acc: ["Ramped entrance", "Low-glare lighting", "Wide passages"] }
+      },
+      { id: "aimag-dornogovi", cat: "regional", reg: "south", ub: false, mx: 572, my: 314, phone: "+976 7052-3318",
+        mn: { name: "Дорноговь Аймгийн Хүртээмж ба Сэргээн Засах Төв", area: "Дорноговь аймаг · Сайншанд хот", addr: "Сайншанд сум, 3-р баг, Төмөр замын өртөөний ойролцоо", desc: "Сайншанд болон Замын-Үүд чиглэлийн иргэдэд сэргээн засах, хүүхдийн хөгжил, зөвлөгөө үзүүлдэг төв.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Сэргээн засах дасгал", "Хүүхдийн хөгжлийн дэмжлэг", "Мэргэжлийн сургалт"], acc: ["Өргөн налуу зам", "Тусгай ариун цэврийн өрөө", "Тэргэнцэртэй оролт"] },
+        en: { name: "Dornogovi Aimag Inclusion & Rehab Center (Sainshand)", area: "Dornogovi Aimag · Sainshand", addr: "3rd Bag, Sainshand Soum, near Railway Station", desc: "Accessible hub serving Sainshand and southeastern railway towns with therapy and family support.", hrs: "Mon–Fri 08:30–17:30", srv: ["Rehab exercise therapy", "Child development care", "Skills workshops"], acc: ["Wide access ramp", "Accessible washroom", "Step-free lobby"] }
+      },
+      { id: "aimag-govisumber", cat: "regional", reg: "south", ub: false, mx: 546, my: 238, phone: "+976 7054-2095",
+        mn: { name: "Говьсүмбэр Аймгийн Хамтын Дэмжлэгийн Төв", area: "Говьсүмбэр аймаг · Чойр хот", addr: "Сүмбэр сум, 1-р баг, Төв цэцэрлэгт хүрээлэнгийн дэргэд", desc: "Чойр хотын хөгжлийн бэрхшээлтэй иргэдэд өдрийн сургалт, физик засал, халамжийн тусламж хүргэдэг.", hrs: "Даваа–Баасан 09:00–17:00", srv: ["Физик эмчилгээ", "Өдрийн клуб ба сургалт", "Эрүүл мэндийн зөвлөгөө"], acc: ["1-р давхрын саадгүй зам", "Шатны бариул", "Тусгай зогсоол"] },
+        en: { name: "Govisumber Aimag Mutual Support Center (Choir)", area: "Govisumber Aimag · Choir", addr: "1st Bag, Sumber Soum, beside Central Park", desc: "Warm local hub in Choir providing daily support sessions, physiotherapy, and benefits guidance.", hrs: "Mon–Fri 09:00–17:00", srv: ["Physiotherapy", "Day club & learning", "Health check referrals"], acc: ["Ground-floor access", "Handrails", "Accessible parking"] }
+      },
+      { id: "aimag-khentii", cat: "regional", reg: "east", ub: false, mx: 586, my: 186, phone: "+976 7056-3122",
+        mn: { name: "Хэнтий Аймгийн Сэргээн Засах, Хөгжлийн Төв", area: "Хэнтий аймаг · Чингис хот", addr: "Хэрлэн сум, 1-р баг, Хэрлэн голын хойд гудамж", desc: "Хэнтий аймгийн иргэдэд хөдөлгөөн засал, хүүхдийн хөгжлийн өрөө, хараа сонсголын зөвлөгөө үзүүлдэг.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Сэргээн засах засал", "Хүүхдийн хөгжлийн анги", "Хөдөлмөр эрхлэлтийн тусламж"], acc: ["Налуу шат", "Тод хаяг", "Тэргэнцэрт тохиромжтой ариун цэврийн өрөө"] },
+        en: { name: "Khentii Aimag Rehabilitation & Development Center (Chinggis)", area: "Khentii Aimag · Chinggis City", addr: "1st Bag, Kherlen Soum, North Kherlen Street", desc: "Serves Khentii families with rehabilitation therapy, child play rooms, and vision/hearing referrals.", hrs: "Mon–Fri 08:30–17:30", srv: ["Physical rehabilitation", "Child development room", "Job placement support"], acc: ["Entry ramp", "High-contrast labels", "Wheelchair washroom"] }
+      },
+      { id: "aimag-sukhbaatar", cat: "regional", reg: "east", ub: false, mx: 656, my: 264, phone: "+976 7051-2840",
+        mn: { name: "Сүхбаатар Аймгийн Хөгжлийн Бэрхшээлтэй Хүний Төв", area: "Сүхбаатар аймаг · Баруун-Урт хот", addr: "Баруун-Урт сум, 4-р баг, Төв номын сангийн дэргэд", desc: "Баруун-Урт болон тал нутгийн сумдын иргэдэд физик эмчилгээ, сэтгэл зүйн дэмжлэг, туслах хэрэгсэл олгодог.", hrs: "Даваа–Баасан 09:00–17:30", srv: ["Физик ба зүү эмчилгээ", "Туслах хэрэгслийн сан", "Өрхийн зөвлөгөө"], acc: ["Саадгүй орох зам", "Түшлэгтэй коридор", "Дуут хонх"] },
+        en: { name: "Sukhbaatar Aimag Disability Support Hub (Baruun-Urt)", area: "Sukhbaatar Aimag · Baruun-Urt", addr: "4th Bag, Baruun-Urt Soum, near Public Library", desc: "Provides physical therapy, counseling, and mobility equipment support for eastern steppe communities.", hrs: "Mon–Fri 09:00–17:30", srv: ["Physio & acupuncture", "Mobility aid bank", "Family guidance"], acc: ["Step-free entry", "Corridor handrails", "Assistive call bell"] }
+      },
+      { id: "aimag-dornod", cat: "rehabilitation", reg: "east", ub: false, mx: 688, my: 158, phone: "+976 7058-4200",
+        mn: { name: "Дорнод Аймгийн Зүүн Бүсийн Сэргээн Засах Төв", area: "Дорнод аймаг · Чойбалсан хот", addr: "Хэрлэн сум, 7-р баг, Бүсийн эмнэлгийн цогцолбор", desc: "Зүүн бүсийн хамгийн том сэргээн засах төв — протез засвар, усан засал, дохионы хэлний орчуулгатай.", hrs: "Даваа–Баасан 08:30–17:30", srv: ["Бүсийн сэргээн засах тасаг", "Протез ба ортопед зөвлөгөө", "Хүүхдийн хөгжил ба хэл засал"], acc: ["Цахилгаан шат", "Товгор зам ба брайль", "Тэргэнцрийн өргөн налуу зам"] },
+        en: { name: "Dornod Eastern Regional Rehabilitation Center (Choibalsan)", area: "Dornod Aimag · Choibalsan", addr: "7th Bag, Kherlen Soum, Regional Hospital Campus", desc: "Major eastern regional center featuring orthotics repair, hydrotherapy, and sign language assistance.", hrs: "Mon–Fri 08:30–17:30", srv: ["Regional rehab clinic", "Prosthetics & orthotics care", "Child speech & motor therapy"], acc: ["Elevator access", "Tactile floor & Braille", "Wide wheelchair ramps"] }
+      }
+    ];
+
+    const HAND_SIGNS = [
+      { id: "sign-hello", cat: "greetings", kind: "wave", mn: "Сайн уу / Сайн байна уу", en: "Hello", shapeMn: "Баруун гарын алгыг нээлттэй, хуруунуудыг нийлүүлнэ.", shapeEn: "Open flat palm, fingers together.", moveMn: "Дух эсвэл мөрний түвшинд барьж зөөлөн урагш болон хажуу тийш даллана.", moveEn: "Raise near forehead or shoulder and give a gentle outward wave.", tipMn: "Инээмсэглэл болон харцны холбоотой хамт хэрэглээрэй.", tipEn: "Pair with warm eye contact and a welcoming smile." },
+      { id: "sign-thank-you", cat: "greetings", kind: "thank_you", mn: "Баярлалаа", en: "Thank you", shapeMn: "Хуруунуудыг тэгш нийлүүлсэн нээлттэй алга.", shapeEn: "Flat open hand with fingers together.", moveMn: "Хурууны үзүүрийг эрүүнд хүргээд урагш зөөлөн буулгана.", moveEn: "Touch fingertips lightly to your chin, then move hand forward and down.", tipMn: "Хоёр гараараа хийвэл илүү хүндэтгэлтэй утга илэрхийлнэ.", tipEn: "Use both hands to express deeper gratitude." },
+      { id: "sign-help", cat: "help", kind: "help", mn: "Туслаач / Тусламж", en: "Help / Please assist", shapeMn: "Нэг гар эрхий хуруу дээш харсан нударга, нөгөө гар дэлгэсэн алга.", shapeEn: "One hand in a thumbs-up fist resting on the other open palm.", moveMn: "Доод алгаараа дээд гараа хамтад нь дээш өргөнө.", moveEn: "Lift both hands upward together smoothly.", tipMn: "Өөрөөсөө хэн нэгэнд туслах бол дохиог тухайн хүн рүү чиглүүлнэ.", tipEn: "Move toward the person if offering help; toward yourself if asking." },
+      { id: "sign-water", cat: "daily", kind: "water", mn: "Ус", en: "Water", shapeMn: "Долоовор, дунд, ядам 3 хурууг дээш гаргана (W хэлбэр).", shapeEn: "Three middle fingers raised in a 'W' handshape.", moveMn: "Долоовор хурууны ирмэгийг эрүүндээ 2 удаа зөөлөн хүргэнэ.", moveEn: "Tap the side of your index finger lightly against your chin twice.", tipMn: "Төвүүдэд ус авах эсвэл амрах үед хамгийн их хэрэглэгдэнэ.", tipEn: "Useful when requesting drinking water at clinics or centers." },
+      { id: "sign-doctor", cat: "health", kind: "doctor", mn: "Эмч / Эмнэлэг", en: "Doctor / Medical", shapeMn: "Хуруунуудыг бага зэрэг муруйлган нийлүүлсэн гар.", shapeEn: "Slightly curved fingers held together.", moveMn: "Нөгөө гарынхаа бугуйн судасны хэсэг дээр 2 удаа зөөлөн дарна.", moveEn: "Tap gently twice on the inner wrist of your other hand (pulse check).", tipMn: "Эмнэлгийн тусламж эсвэл сэргээн засах эмч хайх үед ашиглана.", tipEn: "Use when asking to see a physician or therapist." },
+      { id: "sign-center", cat: "health", kind: "center", mn: "Төв / Дэмжлэгийн байр", en: "Center / Building", shapeMn: "Хоёр гарын алгыг нээж хурууны үзүүрүүдийг өөд өөдөөс нь харуулна.", shapeEn: "Both open palms facing diagonally inward.", moveMn: "Хурууны үзүүрүүдийг дээш нь нийлүүлж дээвэр хэлбэр үүсгээд доошлуулна.", moveEn: "Touch fingertips together like a roof peak, then trace walls downward.", tipMn: "Барилга болон сэргээн засах төвийн байршил асуухад тохиромжтой.", tipEn: "Helps ask where a support center building is located." },
+      { id: "sign-pain", cat: "help", kind: "pain", mn: "Өвдөж байна", en: "Pain / Hurts", shapeMn: "Хоёр гарын долоовор хурууг сунгаж өөд өөдөөс нь чиглүүлнэ.", shapeEn: "Both index fingers extended pointing toward each other.", moveMn: "Өвдөж буй хэсгийн ойролцоо хуруунуудыг ээлжлэн 2–3 удаа ойртуулна.", moveEn: "Jab both index fingers toward each other near the sore area.", tipMn: "Эмч, сэргээн засалчид өвдөлтийн байршлыг хурдан ойлгуулна.", tipEn: "Point near the exact body area to show where it hurts." },
+      { id: "sign-understand", cat: "greetings", kind: "understand", mn: "Ойлголоо", en: "Understand", shapeMn: "Гар атгаастай байснаа долоовор хурууг дээш гозойлгоно.", shapeEn: "Closed fist flicking open into a raised index finger.", moveMn: "Духны хажууд барьж долоовор хурууг дээш хурдан тэнийлгэнэ.", moveEn: "Hold near temple and flick your index finger upward.", tipMn: "Хэрэв ойлгоогүй бол толгойгоо сэгсэрч ижил дохиог удаан үзүүлнэ.", tipEn: "Shake your head gently with the same sign to mean 'I don't understand'." },
+      { id: "sign-no-hear", cat: "help", kind: "no_hear", mn: "Би сонсохгүй / Сонсгол сул", en: "Deaf / Hard of hearing", shapeMn: "Долоовор хуруу тэгш сунгасан.", shapeEn: "Extended index finger.", moveMn: "Чихний хэсэгт хүргээд, дараа нь амны булан руу шилжүүлнэ.", moveEn: "Touch lightly near your ear, then move to the corner of your mouth.", tipMn: "Бичиж эсвэл дохиогоор харилцахыг хүсэж буйгаа илэрхийлнэ.", tipEn: "Signals clearly that written text or sign language is preferred." },
+      { id: "sign-no-see", cat: "help", kind: "no_see", mn: "Хараагүй / Сул хараатай", en: "Blind / Low vision", shapeMn: "Долоовор болон дунд хурууг бага зэрэг нугалсан (V хэлбэр).", shapeEn: "Index and middle fingers slightly bent in a 'V'.", moveMn: "Нүдний өмнө барьж, дараа нь алгаа хаах мэт зөөлөн буулгана.", moveEn: "Bring bent two fingers gently down toward your eyes.", tipMn: "Харааны хөтөч эсвэл дуут тайлбар хүсэх үед хэрэглээрэй.", tipEn: "Used when requesting verbal guidance or audio materials." },
+      { id: "sign-wheelchair", cat: "health", kind: "wheelchair", mn: "Тэргэнцэр / Налуу зам", en: "Wheelchair / Ramp", shapeMn: "Хоёр гарын долоовор хурууг хагас дугуй хэлбэртэй барина.", shapeEn: "Both index fingers curved as if holding wheel rims.", moveMn: "Биеийн хоёр хажууд жижиг тойрог эргүүлж дугуй түрэх мэт хөдөлгөнө.", moveEn: "Trace small forward circles at your sides like rolling wheels.", tipMn: "Налуу зам эсвэл тэргэнцэрт тохиромжтой хаалга асуухад хэрэглэнэ.", tipEn: "Helpful when asking for step-free access or elevator routes." },
+      { id: "sign-family", cat: "daily", kind: "family", mn: "Гэр бүл", en: "Family", shapeMn: "Хоёр гарын эрхий болон долоовор хурууг тойрог нийлүүлнэ.", shapeEn: "Thumb and index finger touching in a circle on both hands.", moveMn: "Урдаа нийлүүлж байгаад тойрог зурж бие бие рүүгээ эргүүлж нийлүүлнэ.", moveEn: "Start hands together in front, sweep outward in a circle until pinky sides meet.", tipMn: "Гэр бүлийн гишүүнтэйгээ хамт ирснээ тайлбарлахад хэрэглэнэ.", tipEn: "Useful when introducing or asking about family members." },
+      { id: "sign-where", cat: "daily", kind: "where", mn: "Хаана вэ?", en: "Where?", shapeMn: "Долоовор хурууг дээш чиглүүлнэ.", shapeEn: "Single raised index finger.", moveMn: "Долоовор хурууг зүүн баруун тийш зөөлөн сэгсэрнэ, хөмсгөө бага зэрэг зангидна.", moveEn: "Shake raised index finger side-to-side with a curious facial expression.", tipMn: "Орох хаалга, ариун цэврийн өрөө, бүртгэлийн ширээ асуухад хэрэглэнэ.", tipEn: "Great for asking where the desk, ramp, or restroom is." },
+      { id: "sign-yes", cat: "greetings", kind: "yes", mn: "Тийм", en: "Yes", shapeMn: "Гарыг зөөлөн атгасан нударга.", shapeEn: "Closed gentle fist.", moveMn: "Толгой дохих мэт бугуйгаараа дээш доош 2 удаа дохино.", moveEn: "Nod your fist up and down at the wrist twice.", tipMn: "Энгийн бөгөөд хүн бүрд шууд ойлгогдох дохио.", tipEn: "Clear universal confirmation gesture." },
+      { id: "sign-no", cat: "greetings", kind: "no", mn: "Үгүй", en: "No", shapeMn: "Долоовор, дунд хуруу болон эрхий хурууг сунгана.", shapeEn: "Index and middle fingers extended opposite the thumb.", moveMn: "Эдгээр хуруунуудыг эрхий хуруутайгаа 2 удаа хавсран нийлүүлнэ.", moveEn: "Tap index and middle fingers together onto the thumb twice.", tipMn: "Зөөлөн толгой сэгсрэлттэй хослуулан хэрэглэнэ.", tipEn: "Pair with a gentle head shake for clarity." },
+      { id: "sign-good", cat: "greetings", kind: "good", mn: "Сайн / Сайхан", en: "Good / Fine", shapeMn: "Нээлттэй тэгш алга.", shapeEn: "Flat open hand.", moveMn: "Эрүүнээс эхлэн нөгөө нээлттэй алган дээр зөөлөн тавина.", moveEn: "Touch fingers to chin, then bring palm smoothly down onto your other palm.", tipMn: "Биеийн байдал болон сэтгэгдлээ илэрхийлэхэд ээлтэй дохио.", tipEn: "Expresses comfort, wellness, or satisfaction." },
+      { id: "sign-calm", cat: "help", kind: "calm", mn: "Тайван / Санаа бүү зов", en: "Calm / Take it easy", shapeMn: "Хоёр гарын алга доош харсан нээлттэй.", shapeEn: "Both open palms facing downward.", moveMn: "Цээжний түвшнээс доош аажмаар зөөлөн буулгана.", moveEn: "Lower both palms slowly downward from chest level.", tipMn: "Сандарсан эсвэл ядарсан хүнийг тайвшруулахад тусална.", tipEn: "Reassuring gesture to help someone feel safe and unhurried." },
+      { id: "sign-wait", cat: "daily", kind: "wait", mn: "Хүлээгээрэй / Түр азнаарай", en: "Wait a moment", shapeMn: "Хоёр гарын алга дээш харсан, хуруунууд бага зэрэг салангид.", shapeEn: "Both palms facing upward with fingers gently relaxed.", moveMn: "Хоёр гарын хуруунуудыг ээлжлэн зөөлөн хөдөлгөнө.", moveEn: "Wiggle fingers gently in place for a second.", tipMn: "Бүртгэл эсвэл орчуулагч ирэх хооронд ойлгуулахад эвтэйхэн.", tipEn: "Polite way to show someone an interpreter or staff member is coming." }
+    ];
+
+    const CITY_LABELS = [
+      { x: 92, y: 127, mn: "Өлгий", en: "Ulgii" }, { x: 158, y: 100, mn: "Улаангом", en: "Ulaangom" },
+      { x: 150, y: 230, mn: "Ховд", en: "Khovd" }, { x: 245, y: 150, mn: "Улиастай", en: "Uliastai" },
+      { x: 222, y: 290, mn: "Алтай", en: "Altai" }, { x: 332, y: 84, mn: "Мөрөн", en: "Murun" },
+      { x: 356, y: 178, mn: "Цэцэрлэг", en: "Tsetserleg" }, { x: 312, y: 296, mn: "Баянхонгор", en: "Bayankhongor" },
+      { x: 398, y: 278, mn: "Арвайхээр", en: "Arvaikheer" }, { x: 446, y: 138, mn: "Эрдэнэт", en: "Erdenet" },
+      { x: 486, y: 100, mn: "Сэлэнгэ", en: "Selenge" }, { x: 525, y: 174, mn: "Улаанбаатар", en: "Ulaanbaatar" },
+      { x: 442, y: 396, mn: "Даланзадгад", en: "Dalanzadgad" }, { x: 572, y: 336, mn: "Сайншанд", en: "Sainshand" },
+      { x: 586, y: 168, mn: "Чингис", en: "Chinggis" }, { x: 656, y: 286, mn: "Баруун-Урт", en: "Baruun-Urt" },
+      { x: 688, y: 140, mn: "Чойбалсан", en: "Choibalsan" }
+    ];
+
+    const UB_LABELS = [
+      { x: 110, y: 135, mn: "Сонгинохайрхан", en: "Songinokhairkhan" }, { x: 205, y: 148, mn: "Баянгол", en: "Bayangol" },
+      { x: 250, y: 102, mn: "Чингэлтэй", en: "Chingeltei" }, { x: 312, y: 80, mn: "Сүхбаатар", en: "Sukhbaatar" },
+      { x: 375, y: 158, mn: "Баянзүрх", en: "Bayanzurkh" }, { x: 245, y: 274, mn: "Хан-Уул", en: "Khan-Uul" },
+      { x: 430, y: 258, mn: "Налайх", en: "Nalaikh" }
+    ];
+
+    const DEFAULT_A11Y = { language: "mn", theme: "light", contrast: "normal", brightness: 100, fontSize: "md", disableColors: false };
+    const DEFAULT_TALLIES = { loved: 24, helpful: 18, curious: 7, neutral: 4, confusing: 2, need_help: 5 };
+    const FONT_PX = { sm: "15px", md: "17px", lg: "20px", xl: "23px" };
+
+    function loadJSON(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } : fallback; } catch { return fallback; }
+    }
+
+    const state = {
+      a11y: loadJSON("neg_uls_neg_ami_a11y_v1", DEFAULT_A11Y),
+      searchQuery: "",
+      category: "all",
+      region: "all",
+      selectedCenterId: CENTERS[0].id,
+      mapView: "national",
+      tallies: loadJSON("neg_uls_neg_ami_survey_tallies_v1", DEFAULT_TALLIES),
+      selectedSurveyId: null,
+      submittedSurveyId: null,
+      surveyNote: "",
+      menuOpen: false,
+      menuTab: "chat",
+      signSearch: "",
+      signCategory: "all",
+      chatMessages: [],
+      chatInput: "",
+      isSending: false
+    };
+    try {
+      const savedVote = localStorage.getItem("neg_uls_neg_ami_user_vote_v1");
+      if (savedVote) { state.selectedSurveyId = savedVote; state.submittedSurveyId = savedVote; }
+    } catch {}
+    state.chatMessages = [{ role: "assistant", text: UI[state.a11y.language].chatWelcome }];
+
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function applyA11y() {
+      const s = state.a11y;
+      const root = document.documentElement;
+      root.lang = s.language;
+      root.classList.toggle("dark", s.theme === "dark");
+      root.classList.toggle("a11y-monochrome", s.disableColors);
+      root.classList.toggle("a11y-contrast-high", s.contrast === "high");
+      root.classList.toggle("a11y-contrast-max", s.contrast === "max");
+      root.style.fontSize = FONT_PX[s.fontSize];
+      root.style.setProperty("--a11y-brightness", String(s.brightness / 100));
+      root.style.setProperty("--a11y-contrast", s.contrast === "max" ? "1.28" : s.contrast === "high" ? "1.14" : "1");
+      root.style.setProperty("--a11y-grayscale", s.disableColors ? "1" : "0");
+      try { localStorage.setItem("neg_uls_neg_ami_a11y_v1", JSON.stringify(s)); } catch {}
+    }
+
+    function getFilteredCenters() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return CENTERS.filter((c) => {
+        if (state.category !== "all" && c.cat !== state.category) return false;
+        if (state.region !== "all" && c.reg !== state.region) return false;
+        if (!q) return true;
+        const hay = [c.mn.name, c.en.name, c.mn.area, c.en.area, c.mn.addr, c.en.addr, c.mn.desc, c.en.desc, ...c.mn.srv, ...c.en.srv, ...c.mn.acc, ...c.en.acc].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function getPinColor(c, isSelected, mono) {
+      if (mono) return isSelected ? "#111827" : "#4B5563";
+      if (isSelected) return "#E11D48";
+      if (c.cat === "rehabilitation") return "#0284C7";
+      if (c.cat === "children") return "#059669";
+      if (c.cat === "vision_hearing") return "#D97706";
+      if (c.cat === "mobility") return "#6D28D9";
+      return "#0EA5E9";
+    }
+
+    function renderHandSvg(kind) {
+      const shapes = {
+        wave: `<path d="M32 58 L32 30 C32 27 36 27 36 30 L36 44 L39 24 C39 21 43 21 43 24 L43 43 L46 25 C46 22 50 22 50 25 L50 44 L53 31 C53 28 57 28 57 31 L57 54 C57 62 50 67 42 67 C35 67 32 62 32 58 Z" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M20 26 Q14 34 20 42 M67 26 Q73 34 67 42" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        thank_you: `<circle cx="44" cy="24" r="10" class="fill-slate-200 dark:fill-slate-600 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M35 42 L54 34 L57 42 L42 54 Z" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2" stroke-linejoin="round"/><path d="M48 49 L62 64 M56 64 L62 64 L62 58" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        help: `<rect x="24" y="54" width="40" height="10" rx="4" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M34 52 L34 38 L41 38 L41 26 C41 22 47 22 47 26 L47 38 L54 38 L54 52 Z" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M44 20 L44 10 M39 15 L44 10 L49 15" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        water: `<path d="M30 62 L30 46 L35 24 L40 44 L44 22 L48 44 L53 24 L58 46 L58 62 Z" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2" stroke-linejoin="round"/><path d="M65 26 C65 26 71 33 71 37 A6 6 0 1 1 59 37 C59 33 65 26 65 26 Z" class="fill-sky-600 dark:fill-sky-400"/>`,
+        doctor: `<rect x="20" y="48" width="48" height="14" rx="6" class="fill-slate-200 dark:fill-slate-600 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M36 26 L52 26 L48 48 L40 48 Z" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M64 20 V32 M58 26 H70" stroke-width="3" class="stroke-rose-700 dark:stroke-rose-400" stroke-linecap="round"/>`,
+        center: `<path d="M20 46 L44 22 L68 46" fill="none" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="3.5" stroke-linecap="round"/><path d="M26 46 V66 M62 46 V66" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="3" stroke-linecap="round"/><rect x="38" y="50" width="12" height="16" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/>`,
+        pain: `<path d="M16 44 H36 M72 44 H52" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="5" stroke-linecap="round"/><path d="M44 26 L46 36 L54 33 L48 42 L54 50 L45 48 L44 58 L42 48 L34 50 L40 42 L34 33 L42 36 Z" class="fill-rose-600 dark:fill-rose-400"/>`,
+        understand: `<circle cx="38" cy="36" r="14" class="fill-slate-200 dark:fill-slate-600 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M58 58 V30" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="6" stroke-linecap="round"/><path d="M58 22 V14 M50 24 L46 18 M66 24 L70 18" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        no_hear: `<path d="M32 28 C24 28 22 40 28 46 C31 49 30 56 35 56" fill="none" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="3" stroke-linecap="round"/><path d="M36 40 Q48 40 56 54" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="56" r="5" class="fill-amber-300 dark:fill-amber-600 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/>`,
+        no_see: `<path d="M22 34 Q44 22 66 34 Q44 46 22 34 Z" class="fill-slate-200 dark:fill-slate-600 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><circle cx="44" cy="34" r="5" class="fill-slate-800 dark:fill-slate-200"/><path d="M38 64 L41 44 M50 64 L47 44" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="4.5" stroke-linecap="round"/>`,
+        wheelchair: `<circle cx="38" cy="52" r="15" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="3.5"/><path d="M38 30 V46 H54 L60 60" fill="none" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="22" r="4.5" class="fill-slate-800 dark:fill-slate-200"/>`,
+        family: `<circle cx="44" cy="44" r="20" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="3" stroke-dasharray="5 4"/><circle cx="34" cy="44" r="7" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><circle cx="54" cy="44" r="7" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/>`,
+        where: `<path d="M44 62 V30" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="6" stroke-linecap="round"/><path d="M24 26 H36 M24 26 L28 22 M24 26 L28 30 M64 26 H52 M64 26 L60 22 M64 26 L60 30" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        yes: `<rect x="31" y="34" width="26" height="24" rx="8" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M65 26 V54 M60 49 L65 54 L70 49 M60 31 L65 26 L70 31" fill="none" class="stroke-teal-700 dark:stroke-teal-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        no: `<path d="M26 48 L54 36 M26 48 L54 58" fill="none" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="4" stroke-linecap="round"/><path d="M56 42 V52 M52 49 L56 52 L60 49" fill="none" class="stroke-rose-700 dark:stroke-rose-400" stroke-width="2.5" stroke-linecap="round"/>`,
+        good: `<path d="M24 58 H64" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="5" stroke-linecap="round"/><path d="M44 26 V52 M38 46 L44 52 L50 46" fill="none" class="stroke-teal-700 dark:stroke-teal-300" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="20" r="6" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/>`,
+        calm: `<rect x="20" y="34" width="20" height="8" rx="4" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><rect x="48" y="34" width="20" height="8" rx="4" class="fill-amber-200 dark:fill-amber-700/70 stroke-slate-800 dark:stroke-slate-200" stroke-width="2"/><path d="M30 48 V64 M58 48 V64 M25 59 L30 64 L35 59 M53 59 L58 64 L63 59" fill="none" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`,
+        wait: `<path d="M22 52 Q32 42 42 52 M46 52 Q56 42 66 52" fill="none" class="stroke-slate-800 dark:stroke-slate-200" stroke-width="4" stroke-linecap="round"/><path d="M32 32 V24 M56 32 V24" class="stroke-sky-700 dark:stroke-sky-300" stroke-width="2.5" stroke-linecap="round"/>`
+      };
+      return `<svg viewBox="0 0 88 88" class="w-20 h-20 shrink-0 rounded-xl bg-sky-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" aria-hidden="true">${shapes[kind] || shapes.wave}</svg>`;
+    }
+
+    function buildOfflineAssistantReply(query, lang) {
+      const q = query.toLowerCase();
+      const matches = CENTERS.filter((c) => {
+        const text = `${c.mn.name} ${c.en.name} ${c.mn.area} ${c.en.area} ${c.mn.srv.join(" ")} ${c.en.srv.join(" ")}`.toLowerCase();
+        return q.split(/\s+/).some((w) => w.length > 2 && text.includes(w));
+      }).slice(0, 3);
+
+      if (q.includes("бичиг") || q.includes("document") || q.includes("bring")) {
+        return lang === "mn"
+          ? "Сэргээн засах төвд очиход ихэвчлэн дараах зүйлс хэрэг болдог:\n• Иргэний үнэмлэх (хүүхэд бол төрсний гэрчилгээ)\n• Эмнэлгийн илгээх бичиг эсвэл ЭМД дэвтэр/цахим бүртгэл\n• Хөгжлийн бэрхшээлийн тодорхойлолт (хэрэв байгаа бол)\nЛавлах утас: 1800-1200."
+          : "When visiting a rehabilitation center, bring:\n• National ID (or child's birth certificate)\n• Medical referral & health insurance info (if available)\n• Disability assessment certificate (if issued)\nNational helpline: 1800-1200.";
+      }
+
+      if (matches.length > 0) {
+        const list = matches.map((c) => `• ${c[lang].name} (${c[lang].area}) — ${c.phone}`).join("\n");
+        return lang === "mn"
+          ? `Таны асуултад тохирох дараах төвүүдийг санал болгож байна:\n${list}\n\nЖагсаалтаас төвийн нэр дээр дарж газрын зураг дээрх байршлыг шууд хараарай.`
+          : `Here are matching centers from our directory:\n${list}\n\nTap any center card on the main page to pinpoint it on the map.`;
+      }
+
+      return lang === "mn"
+        ? "Би танд Монгол орны бүх 21 аймаг болон Улаанбаатарын 30 тусламжийн төвийг олоход тусална. Та аймаг, дүүргийн нэр (жнь: Хөвсгөл, Дархан, Хан-Уул) эсвэл хэрэгтэй үйлчилгээгээ (жнь: хүүхэд, тэргэнцэр, сонсгол) бичнэ үү. Лавлах: 1800-1200."
+        : "I can help you find support centers across Ulaanbaatar and all 21 Aimags. Ask with an aimag name (e.g., Khuvsgul, Darkhan) or service (e.g., children, wheelchair, hearing). National helpline: 1800-1200.";
+    }
+
+    async function sendChatMessage(text) {
+      const trimmed = (text || "").trim();
+      if (!trimmed || state.isSending) return;
+      const lang = state.a11y.language;
+      const selected = CENTERS.find((c) => c.id === state.selectedCenterId) || CENTERS[0];
+
+      state.chatMessages.push({ role: "user", text: trimmed });
+      state.chatInput = "";
+      state.isSending = true;
+      render();
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: trimmed,
+            language: lang,
+            history: state.chatMessages.slice(-8),
+            selectedCenterSummary: `${selected[lang].name} (${selected[lang].area}) - ${selected[lang].addr} - ${selected.phone}`
+          })
+        });
+        const raw = await res.text();
+        const data = raw ? JSON.parse(raw) : {};
+        if (res.ok && data.reply) {
+          state.chatMessages.push({ role: "assistant", text: data.reply });
+        } else {
+          state.chatMessages.push({ role: "assistant", text: buildOfflineAssistantReply(trimmed, lang) });
+        }
+      } catch {
+        state.chatMessages.push({ role: "assistant", text: buildOfflineAssistantReply(trimmed, lang) });
+      } finally {
+        state.isSending = false;
+        render();
+        const box = document.getElementById("chat-scroll-box");
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function render() {
+      applyA11y();
+      const s = state.a11y;
+      const lang = s.language;
+      const L = UI[lang];
+      const mono = s.disableColors;
+      const filtered = getFilteredCenters();
+      const selected = CENTERS.find((c) => c.id === state.selectedCenterId) || CENTERS[0];
+      const mapCenters = filtered.length > 0 ? filtered : CENTERS;
+      const totalVotes = Object.values(state.tallies).reduce((a, b) => a + b, 0);
+
+      const activeId = document.activeElement ? document.activeElement.id : null;
+      const activePos = document.activeElement && typeof document.activeElement.selectionStart === "number" ? document.activeElement.selectionStart : null;
+
+      document.getElementById("app").innerHTML = `
+        <div class="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 ${mono ? "bg-slate-50 dark:bg-[#0e141b]" : "bg-gradient-to-b from-sky-50 via-emerald-50/35 to-amber-50/45 dark:from-[#0e141b] dark:via-[#111923] dark:to-[#0e141b]"}">
+          <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-3 focus:rounded-xl focus:bg-sky-800 focus:text-white focus:font-semibold">${esc(L.skip)}</a>
+
+          <header class="sticky top-0 z-30 border-b backdrop-blur-sm ${mono ? "border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95" : "border-sky-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95"}">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+              <a href="#top" class="font-display text-xl sm:text-2xl font-bold tracking-tight whitespace-nowrap shrink-0 ${mono ? "text-slate-900 dark:text-slate-100" : "text-sky-900 dark:text-sky-200"}">${esc(L.brand)}</a>
+              <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <a href="#centers" class="hover:text-sky-700 dark:hover:text-sky-300 hover:underline underline-offset-4 whitespace-nowrap shrink-0">${esc(L.navCenters)}</a>
+                <a href="#map-panel" class="hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline underline-offset-4 whitespace-nowrap shrink-0">${esc(L.navMap)}</a>
+                <a href="#survey" class="hover:text-amber-700 dark:hover:text-amber-300 hover:underline underline-offset-4 whitespace-nowrap shrink-0">${esc(L.navSurvey)}</a>
+                <a href="#accessibility" class="hover:text-violet-700 dark:hover:text-violet-300 hover:underline underline-offset-4 whitespace-nowrap shrink-0">${esc(L.navA11y)}</a>
+              </nav>
+              <button type="button" data-action="open-menu" data-tab="chat" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 shadow-xs ${mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-indigo-600 hover:bg-indigo-700 text-white"}">
+                <span>☰ ${esc(L.menuBtn)}</span>
+              </button>
+            </div>
+          </header>
+
+          <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-10">
+            <section id="top" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch rounded-3xl p-6 sm:p-8 border ${mono ? "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900" : "border-sky-200 dark:border-slate-700 bg-gradient-to-br from-sky-100/90 via-white to-amber-100/80 dark:from-sky-950/60 dark:via-slate-900 dark:to-indigo-950/60"}">
+              <div class="lg:col-span-7 flex flex-col justify-center gap-5">
+                <p class="text-xs sm:text-sm font-bold ${mono ? "text-slate-700 dark:text-slate-300" : "text-emerald-800 dark:text-emerald-300"}">${esc(L.eyebrow)}</p>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 leading-[1.18] max-w-2xl">${esc(L.heroTitle)}</h1>
+                <p class="text-base sm:text-lg text-slate-700 dark:text-slate-200 max-w-2xl leading-relaxed">${esc(L.heroSub)}</p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <a href="#centers" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm sm:text-base font-bold rounded-xl whitespace-nowrap shrink-0 shadow-xs ${mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-600 hover:bg-sky-700 text-white"}">${esc(L.ctaSearch)}</a>
+                  <button type="button" data-action="open-menu" data-tab="signs" class="inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 text-sm sm:text-base font-bold rounded-xl border whitespace-nowrap shrink-0 ${mono ? "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100" : "border-amber-400 bg-amber-300 hover:bg-amber-400 text-slate-950"}">${esc(L.ctaMenu)}</button>
+                </div>
+              </div>
+              <div class="lg:col-span-5 rounded-2xl overflow-hidden border min-h-[240px] flex items-center justify-center ${mono ? "border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900" : "border-sky-300 dark:border-slate-700 bg-gradient-to-br from-sky-200 via-emerald-100 to-amber-100 dark:from-slate-800 dark:to-slate-900"}">
+                <svg viewBox="0 0 400 240" class="w-full h-full" aria-hidden="true">
+                  <rect width="400" height="240" fill="none"/>
+                  <circle cx="330" cy="52" r="28" class="${mono ? "fill-slate-300 dark:fill-slate-700" : "fill-amber-300 dark:fill-amber-500/40"}"/>
+                  <path d="M0 190 Q120 165 240 185 T400 178 V240 H0 Z" class="${mono ? "fill-slate-300 dark:fill-slate-800" : "fill-emerald-300 dark:fill-emerald-900/60"}"/>
+                  <rect x="95" y="92" width="210" height="106" rx="14" class="fill-white dark:fill-slate-800 stroke-slate-700 dark:stroke-slate-300" stroke-width="3"/>
+                  <path d="M80 98 L200 42 L320 98 Z" class="${mono ? "fill-slate-400 dark:fill-slate-700" : "fill-sky-500 dark:fill-sky-700"} stroke-slate-700 dark:stroke-slate-300" stroke-width="3" stroke-linejoin="round"/>
+                  <rect x="176" y="132" width="48" height="66" rx="6" class="${mono ? "fill-slate-200 dark:fill-slate-600" : "fill-amber-200 dark:fill-amber-700"} stroke-slate-700 dark:stroke-slate-300" stroke-width="2.5"/>
+                  <path d="M135 198 L176 172 L176 198 Z" class="${mono ? "fill-slate-400" : "fill-indigo-400"}"/>
+                  <circle cx="136" cy="134" r="14" class="${mono ? "fill-slate-200" : "fill-sky-200"} stroke-slate-700" stroke-width="2.5"/>
+                  <circle cx="264" cy="134" r="14" class="${mono ? "fill-slate-200" : "fill-sky-200"} stroke-slate-700" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </section>
+
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rounded-2xl border p-5 flex flex-col gap-1 ${mono ? "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" : "border-sky-300 dark:border-sky-800 bg-sky-100/90 dark:bg-sky-950/50"}">
+                <span class="text-xs font-bold">${esc(L.statCenters)}</span>
+                <span class="text-2xl font-bold tabular-nums">${CENTERS.length}</span>
+              </div>
+              <div class="rounded-2xl border p-5 flex flex-col gap-1 ${mono ? "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" : "border-emerald-300 dark:border-emerald-800 bg-emerald-100/90 dark:bg-emerald-950/50"}">
+                <span class="text-xs font-bold">${esc(L.statAimags)}</span>
+                <span class="text-2xl font-bold tabular-nums">21 + UB</span>
+              </div>
+              <div class="rounded-2xl border p-5 flex flex-col gap-1 ${mono ? "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" : "border-violet-300 dark:border-violet-800 bg-violet-100/90 dark:bg-violet-950/50"}">
+                <span class="text-xs font-bold">${esc(L.statWcag)}</span>
+                <span class="text-2xl font-bold tabular-nums">WCAG 2.2 AA/AAA</span>
+              </div>
+            </section>
+
+            <section id="accessibility" class="rounded-2xl border p-5 sm:p-6 shadow-xs ${mono ? "border-slate-200 dark:border-slate-700" : "border-indigo-200 dark:border-slate-700"} bg-white dark:bg-slate-900">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <h2 class="text-lg font-bold">${esc(L.a11yTitle)}</h2>
+                  <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">${esc(L.a11ySub)}</p>
+                </div>
+                <button type="button" data-action="reset-a11y" class="min-h-[44px] px-4 py-2 text-sm font-medium rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 whitespace-nowrap shrink-0">${esc(L.resetAll)}</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-5">
+                <div class="flex flex-col gap-2">
+                  <span class="text-sm font-semibold">${esc(L.langLabel)}</span>
+                  <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                    <button type="button" data-a11y="language" data-val="mn" aria-pressed="${lang === "mn"}" class="min-h-[44px] px-3 text-sm font-semibold rounded-lg ${lang === "mn" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-600 text-white") : ""}">Монгол (MN)</button>
+                    <button type="button" data-a11y="language" data-val="en" aria-pressed="${lang === "en"}" class="min-h-[44px] px-3 text-sm font-semibold rounded-lg ${lang === "en" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-600 text-white") : ""}">English (EN)</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <span class="text-sm font-semibold">${esc(L.themeLabel)}</span>
+                  <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl border bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                    <button type="button" data-a11y="theme" data-val="light" aria-pressed="${s.theme === "light"}" class="min-h-[44px] px-3 text-sm font-semibold rounded-lg ${s.theme === "light" ? (mono ? "bg-slate-900 text-white" : "bg-amber-500 text-slate-950") : ""}">☀ ${esc(L.light)}</button>
+                    <button type="button" data-a11y="theme" data-val="dark" aria-pressed="${s.theme === "dark"}" class="min-h-[44px] px-3 text-sm font-semibold rounded-lg ${s.theme === "dark" ? (mono ? "bg-white text-slate-900" : "bg-indigo-600 text-white") : ""}">☾ ${esc(L.dark)}</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <span class="text-sm font-semibold">${esc(L.disableColors)}</span>
+                  <button type="button" data-action="toggle-colors" aria-pressed="${s.disableColors}" class="inline-flex items-center justify-between gap-3 min-h-[48px] px-4 py-2 text-sm font-bold rounded-xl border ${s.disableColors ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900" : "bg-gradient-to-r from-emerald-100 via-sky-100 to-amber-100 text-slate-900 border-emerald-400 dark:from-emerald-950/60 dark:to-sky-950/60 dark:text-emerald-100"}">
+                    <span>${esc(s.disableColors ? L.colorsOn : L.colorsOff)}</span>
+                    <span class="text-xs px-2 py-0.5 rounded bg-black/10 dark:bg-white/15">${s.disableColors ? "ON" : "OFF"}</span>
+                  </button>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <span class="text-sm font-semibold">${esc(L.contrastLabel)}</span>
+                  <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    ${[["normal", L.cNormal], ["high", L.cHigh], ["max", L.cMax]].map(([v, lbl]) => `
+                      <button type="button" data-a11y="contrast" data-val="${v}" aria-pressed="${s.contrast === v}" class="min-h-[44px] px-2 text-xs sm:text-sm font-semibold rounded-lg ${s.contrast === v ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-700 text-white") : ""}">${esc(lbl)}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <span class="text-sm font-semibold">${esc(L.fontSizeLabel)}</span>
+                  <div class="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    ${[["sm", "A-"], ["md", "A"], ["lg", "A+"], ["xl", "A++"]].map(([v, lbl]) => `
+                      <button type="button" data-a11y="fontSize" data-val="${v}" aria-pressed="${s.fontSize === v}" class="min-h-[44px] px-2 text-sm font-semibold rounded-lg ${s.fontSize === v ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-700 text-white") : ""}">${lbl}</button>
+                    `).join("")}
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between text-sm font-semibold">
+                    <label for="brightness-slider">${esc(L.brightnessLabel)}</label>
+                    <span class="tabular-nums">${s.brightness}%</span>
+                  </div>
+                  <div class="flex items-center min-h-[48px] px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <input id="brightness-slider" type="range" min="65" max="120" step="5" value="${s.brightness}" class="w-full h-2.5 accent-sky-700 cursor-pointer" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="centers" class="flex flex-col gap-5">
+              <div>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold">${esc(L.dirTitle)}</h2>
+                <p class="text-sm sm:text-base text-slate-700 dark:text-slate-300 mt-1.5">${esc(L.dirHint)}</p>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-6 flex flex-col gap-4">
+                  <div class="rounded-2xl border p-4 sm:p-5 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 flex flex-col gap-4">
+                    <div class="relative">
+                      <input id="center-search-input" type="search" value="${esc(state.searchQuery)}" placeholder="${esc(L.searchPh)}" class="w-full min-h-[48px] pl-4 pr-24 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm sm:text-base" />
+                      ${state.searchQuery ? `<button type="button" data-action="clear-search" class="min-h-[36px] px-2.5 text-xs font-semibold rounded-lg bg-slate-200 dark:bg-slate-700 absolute right-2 top-1/2 -translate-y-1/2">${esc(L.clear)}</button>` : ""}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${["all", "rehabilitation", "children", "vision_hearing", "mobility", "regional"].map((cat) => {
+                        const act = state.category === cat;
+                        const activeCls = mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : cat === "children" ? "bg-emerald-600 text-white" : cat === "vision_hearing" ? "bg-amber-500 text-slate-950" : cat === "mobility" ? "bg-indigo-600 text-white" : cat === "regional" ? "bg-rose-600 text-white" : "bg-sky-600 text-white";
+                        return `<button type="button" data-filter-cat="${cat}" aria-pressed="${act}" class="min-h-[40px] px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border ${act ? activeCls : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}">${esc(L.cats[cat])}</button>`;
+                      }).join("")}
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                      <div class="flex flex-wrap gap-1.5">
+                        ${["all", "ulaanbaatar", "central", "west", "east", "south"].map((reg) => {
+                          const act = state.region === reg;
+                          return `<button type="button" data-filter-reg="${reg}" aria-pressed="${act}" class="min-h-[38px] px-3 py-1 text-xs font-semibold rounded-lg ${act ? (mono ? "bg-slate-800 text-white dark:bg-white dark:text-slate-900" : "bg-indigo-600 text-white") : "hover:bg-sky-50 dark:hover:bg-slate-800"}">${esc(L.regs[reg])}</button>`;
+                        }).join("")}
+                      </div>
+                      <p aria-live="polite" class="text-sm font-semibold tabular-nums shrink-0">${filtered.length} ${esc(L.foundWord)}</p>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-3 max-h-[680px] overflow-y-auto pr-1">
+                    ${filtered.length === 0 ? `<div class="rounded-2xl border p-8 text-center bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700">${esc(L.noResults)}</div>` : filtered.map((c) => {
+                      const sel = c.id === selected.id;
+                      const cardCls = mono
+                        ? (sel ? "border-2 border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800" : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900")
+                        : (sel ? "border-2 border-rose-600 dark:border-rose-400 bg-rose-50/80 dark:bg-slate-800" : "border-sky-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-400");
+                      return `
+                        <article class="rounded-2xl border p-4 sm:p-5 ${cardCls}">
+                          <div class="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            <span>${esc(c[lang].area)}</span> · <span>${esc(L.cats[c.cat])}</span> · <span class="tabular-nums">${esc(c.phone)}</span>
+                          </div>
+                          <button type="button" data-select-center="${c.id}" class="w-full text-left mt-1.5 group">
+                            <h3 class="text-base sm:text-lg font-bold group-hover:text-sky-700 dark:group-hover:text-sky-300">${esc(c[lang].name)}</h3>
+                            <p class="text-sm text-slate-700 dark:text-slate-200 mt-1.5 leading-relaxed">${esc(c[lang].desc)}</p>
+                          </button>
+                          <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"><strong class="text-slate-800 dark:text-slate-200">${esc(L.servicesHead)}</strong> ${esc(c[lang].srv.join(" · "))}</p>
+                            <button type="button" data-select-center="${c.id}" class="min-h-[44px] px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 ${sel ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-rose-600 text-white") : (mono ? "bg-slate-100 dark:bg-slate-800 border border-slate-300" : "bg-emerald-600 hover:bg-emerald-700 text-white")}">${esc(sel ? L.pinnedBtn : L.pinBtn)}</button>
+                          </div>
+                        </article>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <div id="map-panel" class="lg:col-span-6 lg:sticky lg:top-20 rounded-2xl border p-4 sm:p-6 bg-white dark:bg-slate-900 ${mono ? "border-slate-200 dark:border-slate-700" : "border-emerald-200 dark:border-slate-700"} flex flex-col gap-4">
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <h3 class="text-lg font-bold">${esc(L.mapTitle)}</h3>
+                      <p class="text-sm text-slate-600 dark:text-slate-300 mt-0.5">${esc(L.mapSub)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 p-1 rounded-xl border bg-sky-50 dark:bg-slate-800 border-sky-200 dark:border-slate-700 self-start">
+                      <button type="button" data-map-view="national" aria-pressed="${state.mapView === "national"}" class="min-h-[44px] px-3 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap ${state.mapView === "national" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-emerald-600 text-white") : ""}">${esc(L.mapNational)}</button>
+                      <button type="button" data-map-view="ub" aria-pressed="${state.mapView === "ub"}" class="min-h-[44px] px-3 text-xs sm:text-sm font-semibold rounded-lg whitespace-nowrap ${state.mapView === "ub" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-sky-600 text-white") : ""}">${esc(L.mapUB)}</button>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl border overflow-hidden ${mono ? "border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950" : "border-sky-200 dark:border-slate-700 bg-gradient-to-b from-sky-100 to-cyan-50 dark:from-slate-900 dark:to-slate-950"}">
+                    ${state.mapView === "national" ? `
+                      <svg viewBox="0 0 800 460" class="w-full h-auto block select-none" role="img" aria-label="${esc(L.mapNational)}">
+                        <path d="M55 152 L82 112 L135 98 L165 80 L210 105 L258 106 L305 68 L368 64 L408 104 L452 94 L502 82 L548 112 L605 110 L672 104 L748 134 L762 162 L710 185 L692 222 L705 268 L656 302 L605 335 L558 378 L495 408 L424 416 L352 382 L296 346 L238 320 L178 274 L122 238 L78 202 Z" class="${mono ? "fill-slate-200 dark:fill-slate-800 stroke-slate-600 dark:stroke-slate-400" : "fill-emerald-200 dark:fill-emerald-950/90 stroke-teal-700 dark:stroke-emerald-500"}" stroke-width="3" stroke-linejoin="round"/>
+                        <g class="pointer-events-none">${CITY_LABELS.map((c) => `<text x="${c.x}" y="${c.y}" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 font-bold" style="font-size:10.5px">${esc(c[lang])}</text>`).join("")}</g>
+                        ${mapCenters.map((c) => {
+                          const isSel = c.id === selected.id;
+                          const col = getPinColor(c, isSel, mono);
+                          return `<g transform="translate(${c.mx},${c.my})" role="button" tabindex="0" data-select-center="${c.id}" aria-label="${esc(c[lang].name)}" class="cursor-pointer"><circle r="18" fill="transparent"/>${isSel ? `<circle r="17" fill="none" stroke="${col}" stroke-width="3" class="pin-pulse-ring"/>` : ""}<circle r="${isSel ? 11 : 7.5}" fill="${col}" stroke="#FFF" stroke-width="2.5"/>${isSel ? `<circle r="3.5" fill="#FFF"/>` : ""}</g>`;
+                        }).join("")}
+                      </svg>
+                    ` : `
+                      <svg viewBox="0 0 540 320" class="w-full h-auto block select-none" role="img" aria-label="${esc(L.mapUB)}">
+                        <path d="M20 218 C140 202,260 226,390 212 C445 205,490 220,525 232" fill="none" class="${mono ? "stroke-slate-300" : "stroke-sky-400 dark:stroke-sky-700"}" stroke-width="12" stroke-linecap="round"/>
+                        <line x1="40" y1="168" x2="480" y2="168" class="${mono ? "stroke-slate-300" : "stroke-amber-300 dark:stroke-slate-700"}" stroke-width="5" stroke-dasharray="6 4"/>
+                        <line x1="255" y1="45" x2="255" y2="290" class="${mono ? "stroke-slate-300" : "stroke-amber-300 dark:stroke-slate-700"}" stroke-width="5" stroke-dasharray="6 4"/>
+                        <g class="pointer-events-none">${UB_LABELS.map((d) => `<text x="${d.x}" y="${d.y}" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 font-bold" style="font-size:11px">${esc(d[lang])}</text>`).join("")}</g>
+                        ${mapCenters.filter((c) => c.ub && c.ux).map((c) => {
+                          const isSel = c.id === selected.id;
+                          const col = getPinColor(c, isSel, mono);
+                          return `<g transform="translate(${c.ux},${c.uy})" role="button" tabindex="0" data-select-center="${c.id}" aria-label="${esc(c[lang].name)}" class="cursor-pointer"><circle r="20" fill="transparent"/>${isSel ? `<circle r="18" fill="none" stroke="${col}" stroke-width="3" class="pin-pulse-ring"/>` : ""}<circle r="${isSel ? 11.5 : 8.5}" fill="${col}" stroke="#FFF" stroke-width="2.5"/>${isSel ? `<circle r="3.5" fill="#FFF"/>` : ""}</g>`;
+                        }).join("")}
+                      </svg>
+                    `}
+                  </div>
+
+                  <div aria-live="polite" class="rounded-xl border p-4 sm:p-5 flex flex-col gap-3 ${mono ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80" : "border-rose-200 dark:border-slate-700 bg-gradient-to-br from-rose-50/70 via-white to-amber-50/60 dark:from-slate-800 dark:to-slate-800/90"}">
+                    <div class="text-xs font-bold ${mono ? "" : "text-rose-700 dark:text-rose-300"}">📍 ${esc(L.pinnedLoc)} · ${esc(selected[lang].area)}</div>
+                    <h4 class="text-base sm:text-lg font-bold">${esc(selected[lang].name)}</h4>
+                    <p class="text-sm text-slate-700 dark:text-slate-200">${esc(selected[lang].desc)}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm pt-2 border-t border-slate-200 dark:border-slate-700">
+                      <div><strong>${esc(L.addressLabel)}</strong>${esc(selected[lang].addr)}</div>
+                      <div class="tabular-nums">☎ <a href="tel:${esc(selected.phone.replace(/\s+/g, ""))}" class="underline">${esc(selected.phone)}</a> · 🕒 ${esc(selected[lang].hrs)}</div>
+                    </div>
+                    <p class="text-xs sm:text-sm"><strong>${esc(L.accessHead)}</strong> ${esc(selected[lang].acc.join(" · "))}</p>
+                    <button type="button" data-action="ask-center-ai" class="self-start min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl ${mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-indigo-600 hover:bg-indigo-700 text-white"}">${esc(L.askAiCenter)}</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="survey" class="rounded-2xl border p-6 sm:p-8 bg-white dark:bg-slate-900 ${mono ? "border-slate-200 dark:border-slate-700" : "border-amber-200 dark:border-slate-700 bg-gradient-to-br from-white via-amber-50/35 to-sky-50/45 dark:from-slate-900 dark:to-slate-900"}">
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">${esc(L.surveyTitle)}</h2>
+              <p class="text-base text-slate-700 dark:text-slate-200 mt-2">${esc(L.surveyQ)}</p>
+
+              <form id="survey-form" class="mt-6 flex flex-col gap-6">
+                <div role="radiogroup" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  ${SURVEY_OPTIONS.map((o) => {
+                    const sel = state.selectedSurveyId === o.id;
+                    return `<button type="button" role="radio" aria-checked="${sel}" data-survey-pick="${o.id}" class="flex flex-col items-center justify-center gap-2 min-h-[104px] p-3.5 rounded-2xl border text-center transition-transform hover:-translate-y-0.5 ${sel ? (mono ? "border-2 border-slate-900 dark:border-white bg-slate-100 dark:bg-slate-800" : "border-2 border-sky-600 bg-amber-100 dark:bg-sky-900/50 shadow-sm") : "border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70"}"><span class="text-4xl leading-none" aria-hidden="true">${o.emoji}</span><span class="text-xs sm:text-sm font-bold">${esc(o[lang])}</span></button>`;
+                  }).join("")}
+                </div>
+
+                ${!state.submittedSurveyId ? `
+                  <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                    <div class="flex-1">
+                      <label for="survey-note-input" class="block text-sm font-medium mb-1.5">${esc(L.noteLabel)}</label>
+                      <input id="survey-note-input" type="text" value="${esc(state.surveyNote)}" placeholder="${esc(L.notePh)}" class="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm sm:text-base" />
+                    </div>
+                    <button type="submit" ${!state.selectedSurveyId ? "disabled" : ""} class="min-h-[48px] px-6 py-2.5 text-sm sm:text-base font-bold rounded-xl disabled:opacity-45 text-white whitespace-nowrap ${mono ? "bg-slate-900 dark:bg-white dark:text-slate-900" : "bg-emerald-600 hover:bg-emerald-700"}">${esc(L.submitVote)}</button>
+                  </div>
+                ` : (() => {
+                  const picked = SURVEY_OPTIONS.find((o) => o.id === state.submittedSurveyId) || SURVEY_OPTIONS[0];
+                  return `
+                    <div aria-live="polite" class="rounded-xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${mono ? "border-slate-300 bg-slate-100 dark:bg-slate-800" : "border-emerald-300 bg-emerald-100/80 dark:bg-emerald-950/40"}">
+                      <div>
+                        <p class="text-base font-semibold">${picked.emoji} ${esc(picked[lang])}</p>
+                        <p class="text-sm mt-0.5">${esc(lang === "mn" ? picked.encMn : picked.encEn)}</p>
+                      </div>
+                      <button type="button" data-action="change-vote" class="min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 whitespace-nowrap">${esc(L.changeVote)}</button>
+                    </div>`;
+                })()}
+
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+                  <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-3">
+                    <span>${esc(L.communityTitle)}</span>
+                    <span class="tabular-nums">${totalVotes} ${esc(L.votesUnit)}</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    ${SURVEY_OPTIONS.map((o) => {
+                      const pct = totalVotes > 0 ? Math.round(((state.tallies[o.id] || 0) / totalVotes) * 100) : 0;
+                      return `<div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-2.5"><div class="flex items-center justify-between text-sm"><span>${o.emoji}</span><span class="font-semibold tabular-nums">${pct}%</span></div><div class="mt-2 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="h-full rounded-full ${mono ? "bg-slate-700 dark:bg-slate-300" : "bg-sky-600"}" style="width:${pct}%"></div></div></div>`;
+                    }).join("")}
+                  </div>
+                </div>
+              </form>
+            </section>
+          </main>
+
+          <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8 mt-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
+              <p class="font-medium text-slate-800 dark:text-slate-200">${esc(L.footerTag)}</p>
+              <p class="tabular-nums">${esc(L.footerHot)}</p>
+            </div>
+          </footer>
+
+          ${state.menuOpen ? renderDrawer(L, lang, mono) : ""}
+        </div>
+      `;
+
+      if (activeId) {
+        const el = document.getElementById(activeId);
+        if (el) {
+          el.focus();
+          if (activePos !== null && typeof el.setSelectionRange === "function") {
+            el.setSelectionRange(activePos, activePos);
+          }
+        }
+      }
+    }
+
+    function renderDrawer(L, lang, mono) {
+      const q = state.signSearch.trim().toLowerCase();
+      const filteredSigns = HAND_SIGNS.filter((sign) => {
+        if (state.signCategory !== "all" && sign.cat !== state.signCategory) return false;
+        if (!q) return true;
+        return `${sign.mn} ${sign.en} ${sign.shapeMn} ${sign.shapeEn} ${sign.moveMn} ${sign.moveEn}`.toLowerCase().includes(q);
+      });
+
+      return `
+        <div id="help-drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-menu-title" class="fixed inset-0 z-50 flex justify-end bg-slate-950/50 backdrop-blur-[2px]">
+          <div class="w-full max-w-2xl h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-700">
+              <h2 id="help-menu-title" class="font-display text-xl font-semibold">${esc(L.drawerTitle)}</h2>
+              <button type="button" data-action="close-menu" class="min-h-[44px] px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-300 dark:border-slate-600">✕ ${esc(L.close)}</button>
+            </div>
+
+            <div role="tablist" class="grid grid-cols-2 gap-2 p-3 border-b bg-sky-50/70 dark:bg-slate-950 border-slate-200 dark:border-slate-800">
+              <button type="button" role="tab" aria-selected="${state.menuTab === "chat"}" data-menu-tab="chat" class="min-h-[48px] px-4 text-sm font-semibold rounded-xl ${state.menuTab === "chat" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-indigo-600 text-white") : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"}">💬 ${esc(L.tabChat)}</button>
+              <button type="button" role="tab" aria-selected="${state.menuTab === "signs"}" data-menu-tab="signs" class="min-h-[48px] px-4 text-sm font-semibold rounded-xl ${state.menuTab === "signs" ? (mono ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-emerald-600 text-white") : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"}">✋ ${esc(L.tabSigns)}</button>
+            </div>
+
+            ${state.menuTab === "chat" ? `
+              <div class="flex-1 flex flex-col min-h-0">
+                <div id="chat-scroll-box" class="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-3">
+                  ${state.chatMessages.map((m) => `
+                    <div class="max-w-[88%] rounded-2xl px-4 py-3 text-sm sm:text-base leading-relaxed whitespace-pre-wrap ${m.role === "user" ? (mono ? "self-end bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "self-end bg-indigo-600 text-white") : "self-start bg-sky-50 dark:bg-slate-800 border border-sky-200 dark:border-slate-700"}">${esc(m.text)}</div>
+                  `).join("")}
+                  ${state.isSending ? `<div class="self-start rounded-2xl px-4 py-3 text-sm bg-slate-100 dark:bg-slate-800">${esc(L.chatThinking)}</div>` : ""}
+                </div>
+                <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex flex-wrap gap-1.5">
+                  ${L.suggestions.map((qText) => `<button type="button" data-chat-suggest="${esc(qText)}" class="text-left text-xs font-medium px-3 py-2 min-h-[38px] rounded-xl border border-amber-300 dark:border-slate-700 bg-amber-50/90 dark:bg-slate-800">${esc(qText)}</button>`).join("")}
+                </div>
+                <form id="chat-form" class="p-4 border-t border-slate-200 dark:border-slate-700 flex items-center gap-2">
+                  <input id="ai-chat-input" type="text" value="${esc(state.chatInput)}" placeholder="${esc(L.chatPh)}" class="flex-1 min-h-[48px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm sm:text-base" />
+                  <button type="submit" ${state.isSending || !state.chatInput.trim() ? "disabled" : ""} class="min-h-[48px] px-4 py-2 text-sm font-semibold rounded-xl disabled:opacity-45 text-white ${mono ? "bg-slate-900 dark:bg-white dark:text-slate-900" : "bg-indigo-600 hover:bg-indigo-700"}">${esc(L.chatSend)}</button>
+                </form>
+              </div>
+            ` : `
+              <div class="flex-1 flex flex-col min-h-0">
+                <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col gap-3">
+                  <div>
+                    <h3 class="text-base sm:text-lg font-bold">${esc(L.signTitle)}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-300 mt-0.5">${esc(L.signSub)}</p>
+                  </div>
+                  <input id="sign-search-input" type="search" value="${esc(state.signSearch)}" placeholder="${esc(L.signPh)}" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-sm" />
+                  <div class="flex flex-wrap gap-1.5">
+                    ${["all", "greetings", "help", "health", "daily"].map((sc) => {
+                      const act = state.signCategory === sc;
+                      return `<button type="button" data-sign-cat="${sc}" class="min-h-[38px] px-3 py-1 text-xs font-semibold rounded-lg border ${act ? (mono ? "bg-slate-900 text-white" : "bg-emerald-600 text-white border-emerald-600") : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"}">${esc(L.signCats[sc])}</button>`;
+                    }).join("")}
+                  </div>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 sm:p-5 flex flex-col gap-3">
+                  ${filteredSigns.map((sign) => `
+                    <article class="rounded-2xl border p-4 flex items-start gap-4 ${mono ? "border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70" : "border-emerald-200 dark:border-slate-700 bg-gradient-to-r from-emerald-50/60 to-sky-50/50 dark:from-slate-800/80 dark:to-slate-800/80"}">
+                      ${renderHandSvg(sign.kind)}
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs font-bold ${mono ? "text-slate-500" : "text-emerald-800 dark:text-emerald-300"}">${esc(L.signCats[sign.cat])} · ${esc(lang === "mn" ? sign.en : sign.mn)}</div>
+                        <h4 class="text-base sm:text-lg font-bold mt-0.5">${esc(sign[lang])}</h4>
+                        <p class="text-sm mt-1.5"><strong>${esc(L.handShape)}</strong> ${esc(lang === "mn" ? sign.shapeMn : sign.shapeEn)}</p>
+                        <p class="text-sm mt-1"><strong>${esc(L.movement)}</strong> ${esc(lang === "mn" ? sign.moveMn : sign.moveEn)}</p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 italic">${esc(lang === "mn" ? sign.tipMn : sign.tipEn)}</p>
+                      </div>
+                    </article>
+                  `).join("")}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action], [data-a11y], [data-filter-cat], [data-filter-reg], [data-select-center], [data-map-view], [data-survey-pick], [data-menu-tab], [data-sign-cat], [data-chat-suggest]");
+      if (e.target && e.target.id === "help-drawer-backdrop") { state.menuOpen = false; render(); return; }
+      if (!target) return;
+
+      if (target.dataset.a11y) {
+        const key = target.dataset.a11y;
+        state.a11y[key] = target.dataset.val;
+        if (key === "language" && state.chatMessages.length === 1) {
+          state.chatMessages = [{ role: "assistant", text: UI[state.a11y.language].chatWelcome }];
+        }
+        render(); return;
+      }
+      if (target.dataset.action === "toggle-colors") { state.a11y.disableColors = !state.a11y.disableColors; render(); return; }
+      if (target.dataset.action === "reset-a11y") { state.a11y = { ...DEFAULT_A11Y }; render(); return; }
+      if (target.dataset.action === "clear-search") { state.searchQuery = ""; render(); return; }
+      if (target.dataset.action === "change-vote") { state.submittedSurveyId = null; render(); return; }
+      if (target.dataset.action === "open-menu") { state.menuTab = target.dataset.tab || "chat"; state.menuOpen = true; render(); return; }
+      if (target.dataset.action === "close-menu") { state.menuOpen = false; render(); return; }
+      if (target.dataset.action === "ask-center-ai") {
+        const lang = state.a11y.language;
+        const c = CENTERS.find((x) => x.id === state.selectedCenterId) || CENTERS[0];
+        state.menuTab = "chat"; state.menuOpen = true;
+        sendChatMessage(lang === "mn" ? `«${c.mn.name}» (${c.mn.area}) төвийн талаар тайлбарлаж өгнө үү.` : `Tell me about ${c.en.name} (${c.en.area}).`);
+        return;
+      }
+      if (target.dataset.filterCat) { state.category = target.dataset.filterCat; render(); return; }
+      if (target.dataset.filterReg) { state.region = target.dataset.filterReg; render(); return; }
+      if (target.dataset.selectCenter) {
+        const c = CENTERS.find((x) => x.id === target.dataset.selectCenter);
+        if (c) {
+          state.selectedCenterId = c.id;
+          state.mapView = c.ub && c.ux ? "ub" : "national";
+          render();
+        }
+        return;
+      }
+      if (target.dataset.mapView) { state.mapView = target.dataset.mapView; render(); return; }
+      if (target.dataset.surveyPick) { state.selectedSurveyId = target.dataset.surveyPick; state.submittedSurveyId = null; render(); return; }
+      if (target.dataset.menuTab) { state.menuTab = target.dataset.menuTab; render(); return; }
+      if (target.dataset.signCat) { state.signCategory = target.dataset.signCat; render(); return; }
+      if (target.dataset.chatSuggest) { sendChatMessage(target.dataset.chatSuggest); return; }
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.id === "brightness-slider") { state.a11y.brightness = Number(e.target.value); render(); }
+      if (e.target.id === "center-search-input") { state.searchQuery = e.target.value; render(); }
+      if (e.target.id === "survey-note-input") { state.surveyNote = e.target.value; }
+      if (e.target.id === "sign-search-input") { state.signSearch = e.target.value; render(); }
+      if (e.target.id === "ai-chat-input") {
+        state.chatInput = e.target.value;
+        const btn = document.querySelector("#chat-form button[type='submit']");
+        if (btn) btn.disabled = state.isSending || !state.chatInput.trim();
+      }
+    });
+
+    document.addEventListener("submit", (e) => {
+      if (e.target.id === "survey-form") {
+        e.preventDefault();
+        if (!state.selectedSurveyId) return;
+        if (state.submittedSurveyId && state.tallies[state.submittedSurveyId] > 0) {
+          state.tallies[state.submittedSurveyId] -= 1;
+        }
+        state.tallies[state.selectedSurveyId] = (state.tallies[state.selectedSurveyId] || 0) + 1;
+        state.submittedSurveyId = state.selectedSurveyId;
+        try {
+          localStorage.setItem("neg_uls_neg_ami_survey_tallies_v1", JSON.stringify(state.tallies));
+          localStorage.setItem("neg_uls_neg_ami_user_vote_v1", state.selectedSurveyId);
+        } catch {}
+        render();
+      }
+      if (e.target.id === "chat-form") {
+        e.preventDefault();
+        sendChatMessage(state.chatInput);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.menuOpen) { state.menuOpen = false; render(); }
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.dataset && e.target.dataset.selectCenter) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
